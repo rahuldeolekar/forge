@@ -9,7 +9,7 @@ const ex: Record<string, MuscleMap> = {
   squat: { primaryMuscles: ["quads", "glutes"], secondaryMuscles: ["adductors"] },
 };
 const now = new Date("2026-12-17T12:00:00").getTime();
-const set = (exerciseId: string, daysAgo: number, weight = 100, reps = 5, setType = "working", sessionId = `s${daysAgo}`) => ({
+const set = (exerciseId: string, daysAgo: number, weight = 100, reps = 5, setType: "working" | "warmup" = "working", sessionId = `s${daysAgo}`) => ({
   id: `${exerciseId}-${daysAgo}-${Math.random()}`, exerciseId, sessionId, setType, weight, reps, completedAt: now - daysAgo * DAY,
 });
 
