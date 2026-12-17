@@ -1,3 +1,8 @@
+import type { Metadata } from "next";
+import { HomeView } from "@/components/home/home-view";
+
+export const metadata: Metadata = { title: "Home" };
+
 export default function HomePage() {
-  return <h1 className="font-display text-4xl font-bold uppercase">Forge</h1>;
+  return <HomeView />;
 }
