@@ -54,11 +54,11 @@ export function SessionView({ mode }: { mode: "summary" | "detail" }) {
   const secondary = ([...new Set(worked.flatMap((l) => map[l.exerciseId]?.secondaryMuscles ?? []))] as MuscleId[]).filter((m) => !primary.includes(m));
   const date = new Date(session.startedAt);
 
-  const intervalFormat = session.kind === "interval" ? (session.notes ?? "").split(" · ")[0] || "Intervals" : "";
-  const intervalRounds = session.kind === "interval" ? /(\d+) rounds?/.exec(session.notes ?? "")?.[1] : undefined;
+  const intervalFormat = (session.kind === "interval" || session.kind === "hyrox") ? (session.notes ?? "").split(" · ")[0] || "Intervals" : "";
+  const intervalRounds = (session.kind === "interval" || session.kind === "hyrox") ? /(\d+) rounds?/.exec(session.notes ?? "")?.[1] : undefined;
   const stats = [
     { icon: Clock, label: "Time", value: formatDuration(t.durationSec) },
-    ...(session.kind === "interval"
+    ...(session.kind === "interval" || session.kind === "hyrox"
       ? [
           { icon: Layers, label: "Format", value: intervalFormat },
           { icon: Dumbbell, label: "Rounds", value: intervalRounds ?? "—" },

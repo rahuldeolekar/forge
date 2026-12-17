@@ -117,7 +117,7 @@ export function TimerRun() {
       </header>
 
       <main className="flex flex-1 flex-col items-center justify-center px-6 text-center">
-        <p className={cn("font-display text-3xl font-bold uppercase tracking-wide", finished || pos.phase?.kind === "work" ? "text-accent-ink" : pos.phase?.kind === "rest" ? "text-cyan" : "text-fg-2")} aria-live="assertive">
+        <p className={cn("font-display text-3xl font-bold uppercase tracking-wide", finished || pos.phase?.kind === "work" ? "text-accent-ink" : pos.phase?.kind === "rest" ? "text-cyan-ink" : "text-fg-2")} aria-live="assertive">
           {finished ? "Done" : pos.phase?.label ?? ""}
         </p>
         <div className="relative my-4 grid place-items-center" style={{ width: "min(78vw, 46dvh, 340px)", aspectRatio: "1" }}>
