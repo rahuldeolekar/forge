@@ -45,6 +45,8 @@ function Splash() {
   );
 }
 
+let bootOnce: Promise<boolean> | undefined;
+
 export function AppProviders({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -53,7 +55,8 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     let cancelled = false;
-    (async () => {
+    // React may run this effect twice in development; the boot itself must run once.
+    bootOnce ??= (async () => {
       // ?demo=1 switches into demo mode (separate database) and loads sample history.
       const params = new URLSearchParams(window.location.search);
       const demo = params.get("demo");
@@ -61,17 +64,22 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
         const { enterDemoMode } = await import("@/lib/demo");
         await enterDemoMode();
         window.location.replace(window.location.pathname);
-        return;
+        return false;
       }
       if (demo === "0" && localStorage.getItem(DEMO_FLAG_KEY) === "1") {
         const { exitDemoMode } = await import("@/lib/demo");
         exitDemoMode();
         window.location.replace(window.location.pathname);
-        return;
+        return false;
       }
       await ensureSeeded();
-      if (!cancelled) setReady(true);
-    })().catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)));
+      return true;
+    })();
+    bootOnce
+      .then((ok) => {
+        if (ok && !cancelled) setReady(true);
+      })
+      .catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)));
     return () => {
       cancelled = true;
     };
