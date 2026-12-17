@@ -97,7 +97,7 @@ export function WorkoutView() {
   const skipRest = useRest((s) => s.skip);
   const now = useNow(1000, !!session);
   const [activeSet, setActiveSet] = React.useState<Record<string, number>>({});
-  const [ctx, setCtx] = React.useState<ExerciseContext | null>(null);
+  const [ctxState, setCtx] = React.useState<{ key: string; value: ExerciseContext } | null>(null);
   const [pickerOpen, setPickerOpen] = React.useState<"add" | "swap" | null>(null);
   const [overviewOpen, setOverviewOpen] = React.useState(false);
   const [finishOpen, setFinishOpen] = React.useState(false);
@@ -116,13 +116,14 @@ export function WorkoutView() {
   const cur = live[ci];
   const ex = cur ? map[cur.exerciseId] : undefined;
 
+  const ctxKey = `${session?.id}|${cur?.id}|${cur?.repMin}|${cur?.repMax}`;
+  const ctx = ctxState?.key === ctxKey ? ctxState.value : null;
   React.useEffect(() => {
-    setCtx(null);
     if (!ex || !cur || !session) return;
     let alive = true;
-    void exerciseContext(ex, cur.repMin, cur.repMax, session.id).then((c) => alive && setCtx(c));
+    void exerciseContext(ex, cur.repMin, cur.repMax, session.id).then((c) => alive && setCtx({ key: ctxKey, value: c }));
     return () => { alive = false; };
-  }, [ex, cur?.id, cur?.repMin, cur?.repMax, session?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [ctxKey, ex]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!loaded) return <div className="p-6"><PageSkeleton /></div>;
   if (!session) {

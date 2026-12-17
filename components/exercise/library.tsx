@@ -65,7 +65,13 @@ export function ExerciseLibrary({ autoFocus = false }: { autoFocus?: boolean }) 
     return deferredQ.trim() ? searched : sortExercises(searched, sort, usage);
   }, [list, filters, settings.equipment, search, deferredQ, sort, usage]);
 
-  React.useEffect(() => setLimit(PAGE), [deferredQ, filters, sort]);
+  // Reset paging when the query, filters or sort change (adjusting state during render, not in an effect).
+  const pageKey = `${deferredQ}|${JSON.stringify(filters)}|${sort}`;
+  const [pagedFor, setPagedFor] = React.useState(pageKey);
+  if (pagedFor !== pageKey) {
+    setPagedFor(pageKey);
+    setLimit(PAGE);
+  }
 
   const sentinel = React.useRef<HTMLDivElement>(null);
   React.useEffect(() => {

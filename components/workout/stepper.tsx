@@ -29,7 +29,9 @@ export function Stepper({
   const [draft, setDraft] = React.useState("");
   const timer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const valueRef = React.useRef(value);
-  valueRef.current = value;
+  React.useLayoutEffect(() => {
+    valueRef.current = value;
+  }, [value]);
 
   const clamp = (v: number) => Math.min(max, Math.max(min, Number(v.toFixed(decimals))));
   const bump = (dir: 1 | -1) => {

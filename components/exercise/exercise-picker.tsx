@@ -33,7 +33,14 @@ export function ExercisePicker({
   const [source, setSource] = React.useState<string>("all");
   const [picked, setPicked] = React.useState<string[]>([]);
   const [mineOnly, setMineOnly] = React.useState(true);
-  React.useEffect(() => { if (!open) { setQ(""); setPicked([]); } }, [open]);
+  const [wasOpen, setWasOpen] = React.useState(open);
+  if (wasOpen !== open) {
+    setWasOpen(open);
+    if (!open) {
+      setQ("");
+      setPicked([]);
+    }
+  }
 
   const search = React.useMemo(() => createSearcher(list), [list]);
   const subs = React.useMemo(() => (swapFor ? rankSubstitutes(swapFor, list, mineOnly ? settings.equipment : undefined, 10) : []), [swapFor, list, mineOnly, settings.equipment]);

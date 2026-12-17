@@ -34,7 +34,12 @@ export function MusclePanel({
   const names = muscles.map((m) => MUSCLE_BY_ID[m]?.name ?? m);
   const title = single ? MUSCLE_BY_ID[single].name : names.join(" + ");
   const [showAll, setShowAll] = React.useState(false);
-  React.useEffect(() => setShowAll(false), [muscles]);
+  const musclesKey = muscles.join(",");
+  const [shownFor, setShownFor] = React.useState(musclesKey);
+  if (shownFor !== musclesKey) {
+    setShownFor(musclesKey);
+    setShowAll(false);
+  }
 
   const singleLists = single ? exercisesForMuscle(exercises, single) : null;
   const combined = !single ? exercisesHittingAll(exercises, muscles) : [];

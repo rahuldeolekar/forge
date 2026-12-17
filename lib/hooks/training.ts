@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { repos } from "@/lib/db/repos";
 import type { Exercise, MuscleId, SetLog } from "@/lib/schemas";
@@ -26,21 +26,23 @@ export function exerciseCountByMuscle(list: Exercise[]): Record<MuscleId, number
 export function useTrainingSnapshot(windowDays = 60) {
   const { list, map, loading } = useExercises();
   // Stable "from" per day so the live query doesn't churn every render.
-  const from = useMemo(() => Math.floor((Date.now() - windowDays * DAY) / DAY) * DAY, [windowDays]);
+  const [now] = useState(() => Date.now());
+  const from = Math.floor((now - windowDays * DAY) / DAY) * DAY;
   const sets = useLiveQuery(() => repos.setLogs.inRange(from), [from]);
   return useMemo(() => {
-    const now = Date.now();
     const s: SetLog[] = sets ?? [];
+    // Never compute recovery from a clock older than the newest logged set.
+    const at = s.reduce((m, x) => Math.max(m, x.completedAt), now);
     const counts = exerciseCountByMuscle(list);
     const lastTrained = lastTrainedByMuscle(s, map);
-    const load = muscleLoad(s, map, now);
+    const load = muscleLoad(s, map, at);
     const hasHistory = s.length > 0;
-    const neglected = hasHistory ? neglectedMuscles(lastTrained, now, 7) : [];
+    const neglected = hasHistory ? neglectedMuscles(lastTrained, at, 7) : [];
     const info = Object.fromEntries(
       MUSCLES.map((m) => [m.id, { count: counts[m.id], lastTrained: lastTrained[m.id] }]),
     ) as Record<MuscleId, { count: number; lastTrained?: number }>;
     return { loading: loading || sets === undefined, sets: s, counts, lastTrained, load, neglected, info, hasHistory, exercises: list, exerciseMap: map };
-  }, [sets, list, map, loading]);
+  }, [sets, list, map, loading, now]);
 }
 
 /** How often and how recently each exercise was logged (for library sorting). */

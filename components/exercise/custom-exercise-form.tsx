@@ -60,17 +60,14 @@ export function CustomExerciseForm() {
   const [cues, setCues] = React.useState("");
   const [mistakes, setMistakes] = React.useState("");
   const [errors, setErrors] = React.useState<string[]>([]);
-  const loadedFor = React.useRef<string | null>(null);
-
-  React.useEffect(() => {
-    if (!editId || loading || loadedFor.current === editId) return;
-    const e = map[editId];
-    if (!e) return;
-    loadedFor.current = editId;
-    setD(e);
-    setCues(e.formCues.join("\n"));
-    setMistakes(e.commonMistakes.join("\n"));
-  }, [editId, map, loading]);
+  const [loadedFor, setLoadedFor] = React.useState<string | null>(null);
+  const editing = editId && !loading && loadedFor !== editId ? map[editId] : undefined;
+  if (editId && editing) {
+    setLoadedFor(editId);
+    setD(editing);
+    setCues(editing.formCues.join("\n"));
+    setMistakes(editing.commonMistakes.join("\n"));
+  }
 
   if (editId && loading) return <PageSkeleton />;
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setD((x) => ({ ...x, [k]: v }));

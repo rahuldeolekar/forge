@@ -155,9 +155,7 @@ export function RoutineBuilder() {
   const [saved, setSaved] = React.useState(true);
   const saveTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  React.useEffect(() => {
-    if (stored && (!r || r.id !== stored.id)) setR(stored);
-  }, [stored, r]);
+  if (stored && (!r || r.id !== stored.id)) setR(stored);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),

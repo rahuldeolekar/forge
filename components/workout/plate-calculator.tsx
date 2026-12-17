@@ -22,7 +22,12 @@ export function PlateCalculator({ open, onOpenChange, weightKg, barKg, platesKg,
   units: "kg" | "lb";
 }) {
   const [target, setTarget] = React.useState(displayWeight(weightKg, units));
-  React.useEffect(() => { if (open) setTarget(displayWeight(weightKg, units)); }, [open, weightKg, units]);
+  const sourceKey = `${open}|${weightKg}|${units}`;
+  const [syncedFor, setSyncedFor] = React.useState(sourceKey);
+  if (syncedFor !== sourceKey) {
+    setSyncedFor(sourceKey);
+    if (open) setTarget(displayWeight(weightKg, units));
+  }
   const bar = units === "kg" ? barKg : Math.round(kgToLb(barKg));
   const plates = units === "kg" ? platesKg : DEFAULT_PLATES_LB;
   const res = calculatePlates(target, bar, plates);
