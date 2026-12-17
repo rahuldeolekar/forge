@@ -41,7 +41,7 @@
   --danger-soft: rgba(255, 92, 108, 0.12);
   --warning: #ffb020;
 
-  --body-base: #262a33;
+  --body-base: #2b303a;
   --body-line: #0a0b0d;
   --body-silhouette: #16191e;
 }
@@ -200,6 +200,12 @@ body::before {
 .muscle { transition: fill 300ms ease, opacity 200ms ease, filter 200ms ease, stroke 200ms ease; cursor: pointer; }
 .muscle:focus { outline: none; }
 .muscle:focus-visible path { stroke: var(--accent-ink); stroke-width: 2.4; }
+@media (hover: hover) {
+  .muscle:hover path { filter: brightness(1.25) drop-shadow(0 0 4px var(--accent-glow)); }
+  [data-mode="select"] .muscle:not(.is-selected):hover path { fill: color-mix(in oklab, var(--body-base), var(--accent) 30%); }
+}
+.muscle-breathe path { animation: muscle-breathe 2.6s ease-in-out infinite; }
+@keyframes muscle-breathe { 0%, 100% { opacity: 1; } 50% { opacity: 0.72; } }
 .muscle-pulse { animation: muscle-pulse 520ms var(--ease-spring); transform-box: fill-box; transform-origin: center; }
 @keyframes muscle-pulse { 0% { transform: scale(1); } 40% { transform: scale(1.06); } 100% { transform: scale(1); } }
 

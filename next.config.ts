@@ -27,6 +27,8 @@ const csp = [
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  // Local-first: screens render from IndexedDB on the client, so only validate segments that opt in.
+  experimental: { instantInsights: { validationLevel: "manual-warning" } },
   poweredByHeader: false,
   reactStrictMode: true,
   turbopack: {

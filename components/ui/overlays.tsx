@@ -100,10 +100,10 @@ export function Sheet({
         {modal ? <Drawer.Overlay className="fixed inset-0 z-[70] bg-[var(--overlay)]" /> : null}
         <Drawer.Content
           className={cn(
-            "glass fixed z-[71] flex flex-col border-line-strong outline-none",
+            "fixed z-[71] flex flex-col border-line-strong bg-[color-mix(in_oklab,var(--surface-1),transparent_3%)] shadow-[0_-20px_60px_-20px_rgba(0,0,0,0.6)] outline-none backdrop-blur-xl",
             isRight
               ? "bottom-3 right-3 top-3 w-[420px] max-w-[calc(100vw-24px)] rounded-[24px] border"
-              : "inset-x-0 bottom-0 max-h-[88dvh] rounded-t-[28px] border-t",
+              : "inset-x-0 bottom-0 max-h-[82dvh] rounded-t-[28px] border-t",
             className,
           )}
           aria-describedby={undefined}

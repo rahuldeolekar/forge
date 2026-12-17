@@ -12,6 +12,12 @@ const display = Barlow_Condensed({
   display: "swap",
 });
 
+/**
+ * Forge is local-first: every screen renders from IndexedDB on the client, so there is no
+ * server-rendered content for instant-navigation / static-shell validation to check.
+ */
+export const instant = false;
+
 export const metadata: Metadata = {
   applicationName: "Forge",
   title: { default: "Forge — train, track, improve", template: "%s · Forge" },

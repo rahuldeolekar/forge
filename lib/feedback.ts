@@ -11,6 +11,8 @@ export function haptic(pattern: number | number[] = 12) {
 
 export const HAPTIC = {
   tick: 10,
+  tap: 8,
+  select: [10, 30, 10],
   success: [14, 40, 22],
   pr: [20, 60, 20, 60, 40],
   timerEnd: [200, 100, 200],
