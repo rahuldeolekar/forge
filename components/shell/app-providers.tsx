@@ -1,0 +1,114 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { MotionConfig } from "motion/react";
+import { Toaster } from "sonner";
+import { ensureSeeded } from "@/lib/db/seed";
+import { useSettings } from "@/lib/hooks/data";
+import { setFeedbackPrefs } from "@/lib/feedback";
+import { AppShell } from "./app-shell";
+import { isFullscreenRoute } from "./nav-items";
+import { OfflineBanner } from "./offline-banner";
+import { LogoMark } from "./logo";
+import { GlobalLayer } from "./global-layer";
+import { DEMO_FLAG_KEY } from "@/lib/db/db";
+
+function useAppearance() {
+  const s = useSettings();
+  useEffect(() => {
+    if (!s.loaded) return;
+    const root = document.documentElement;
+    const apply = () => {
+      const theme = s.theme === "system" ? (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark") : s.theme;
+      root.dataset.theme = theme;
+      root.dataset.accent = s.accent;
+      if (s.reducedMotion === "on") root.dataset.motion = "reduced";
+      else delete root.dataset.motion;
+    };
+    apply();
+    localStorage.setItem("forge:appearance", JSON.stringify({ theme: s.theme, accent: s.accent, motion: s.reducedMotion }));
+    setFeedbackPrefs({ haptics: s.haptics, sounds: s.sounds });
+    if (s.theme !== "system") return;
+    const mql = matchMedia("(prefers-color-scheme: light)");
+    mql.addEventListener("change", apply);
+    return () => mql.removeEventListener("change", apply);
+  }, [s.loaded, s.theme, s.accent, s.reducedMotion, s.haptics, s.sounds]);
+  return s;
+}
+
+function Splash() {
+  return (
+    <div className="grid min-h-dvh place-items-center" aria-busy="true" aria-label="Loading Forge">
+      <div className="animate-pulse"><LogoMark className="size-14" /></div>
+    </div>
+  );
+}
+
+export function AppProviders({ children }: { children: React.ReactNode }) {
+  const [ready, setReady] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const path = usePathname();
+  const router = useRouter();
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      // ?demo=1 switches into demo mode (separate database) and loads sample history.
+      const params = new URLSearchParams(window.location.search);
+      const demo = params.get("demo");
+      if (demo === "1" && localStorage.getItem(DEMO_FLAG_KEY) !== "1") {
+        const { enterDemoMode } = await import("@/lib/demo");
+        await enterDemoMode();
+        window.location.replace(window.location.pathname);
+        return;
+      }
+      if (demo === "0" && localStorage.getItem(DEMO_FLAG_KEY) === "1") {
+        const { exitDemoMode } = await import("@/lib/demo");
+        exitDemoMode();
+        window.location.replace(window.location.pathname);
+        return;
+      }
+      await ensureSeeded();
+      if (!cancelled) setReady(true);
+    })().catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)));
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const settings = useAppearance();
+
+  useEffect(() => {
+    if (ready && settings.loaded && !settings.onboarded && !path.startsWith("/onboarding")) router.replace("/onboarding");
+  }, [ready, settings.loaded, settings.onboarded, path, router]);
+
+  const motionPref = settings.reducedMotion === "on" ? "always" : settings.reducedMotion === "off" ? "never" : "user";
+
+  if (error) {
+    return (
+      <div className="grid min-h-dvh place-items-center p-6 text-center">
+        <div>
+          <p className="text-lg font-semibold">Forge couldn&apos;t open its local database.</p>
+          <p className="mt-1 text-fg-2">{error}. Private browsing can block storage — try a normal window.</p>
+          <button className="mt-4 rounded-2xl bg-accent px-5 py-3 font-semibold text-accent-fg" onClick={() => window.location.reload()}>Try again</button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <MotionConfig reducedMotion={motionPref}>
+      <OfflineBanner />
+      {!ready || !settings.loaded ? <Splash /> : isFullscreenRoute(path) ? children : <AppShell>{children}</AppShell>}
+      {ready && settings.loaded ? <GlobalLayer /> : null}
+      <Toaster
+        position="top-center"
+        theme={settings.theme === "light" ? "light" : "dark"}
+        toastOptions={{ className: "!rounded-2xl !border-[var(--border-strong)] !bg-[var(--surface-2)] !text-[var(--text)]" }}
+        offset={{ top: 16 }}
+        mobileOffset={{ top: 12 }}
+      />
+    </MotionConfig>
+  );
+}

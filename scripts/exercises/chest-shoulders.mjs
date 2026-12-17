@@ -1,6 +1,6 @@
 // Chest and shoulders. Field keys: n name, al aliases, c category, eq equipment, p primary, s secondary,
 // pat movement pattern, m mechanic (c/i), d difficulty, t tracking type, met MET value, sub substitutes.
-export default [
+const exercises = [
   { id: "barbell-bench-press", n: "Barbell Bench Press", al: ["flat bench", "bench press", "flat barbell bench"], c: "strength", eq: ["barbell", "bench"], p: ["mid-chest"], s: ["upper-chest", "front-delts", "triceps"], pat: "push", m: "c", d: 2, t: "weight_reps", met: 6,
     setup: "Lie with eyes under the bar, feet planted, shoulder blades squeezed together and down. Grip just outside shoulder width.",
     cues: ["Pull the bar out of the rack and stack it over your shoulders", "Lower to the lower chest with elbows about 45° from your body", "Keep a slight arch and your glutes on the bench", "Drive your feet into the floor and press back up and slightly toward your face"],
@@ -199,3 +199,4 @@ export default [
     mis: ["Dropping uncontrolled onto the head", "Excessive arch in the lower back"],
     sub: ["pike-push-up", "overhead-press", "seated-dumbbell-shoulder-press"] },
 ];
+export default exercises;

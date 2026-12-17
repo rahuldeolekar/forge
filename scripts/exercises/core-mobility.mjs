@@ -1,4 +1,4 @@
-export default [
+const exercises = [
   // Core
   { id: "plank", n: "Plank", al: ["front plank", "forearm plank"], c: "core", eq: ["bodyweight"], p: ["upper-abs", "lower-abs"], s: ["obliques", "front-delts", "glutes"], pat: "carry", m: "c", d: 1, t: "time", met: 3.8,
     setup: "Forearms on the floor, elbows under shoulders, legs straight behind you.",
@@ -210,3 +210,4 @@ export default [
     mis: ["Letting the arm drift off vertical", "Bending the front knee a lot"],
     sub: ["turkish-get-up", "side-plank", "hamstring-stretch"], perSide: true },
 ];
+export default exercises;

@@ -1,4 +1,4 @@
-export default [
+const exercises = [
   { id: "deadlift", n: "Deadlift", al: ["conventional deadlift", "barbell deadlift"], c: "strength", eq: ["barbell"], p: ["glutes", "hamstrings", "lower-back"], s: ["quads", "traps", "lats", "forearms", "adductors"], pat: "hinge", m: "c", d: 3, t: "weight_reps", met: 6,
     setup: "Bar over mid-foot, feet hip width. Hinge to grip just outside the legs, shins touching the bar.",
     cues: ["Pull the slack out of the bar and set your lats ('protect your armpits')", "Chest up, back flat, hips higher than knees", "Push the floor away and keep the bar dragging up your legs", "Finish tall by squeezing the glutes, not leaning back"],
@@ -227,3 +227,4 @@ export default [
     mis: ["Swinging", "Hanging with shoulders shrugged to the ears for too long"],
     sub: ["farmers-carry", "wrist-curl", "pull-up"] },
 ];
+export default exercises;

@@ -1,0 +1,34 @@
+{
+  "$comment": "Editable Hyrox race configuration. Weights in kg (sled weights include the sled). Source and verification notes: see CREDITS.md. Change values here if the official standards change.",
+  "season": "2025/26",
+  "runDistanceM": 1000,
+  "stations": [
+    { "key": "ski", "label": "SkiErg", "exerciseId": "ski-erg", "spec": "1000 m" },
+    { "key": "sled-push", "label": "Sled Push", "exerciseId": "sled-push", "spec": "50 m" },
+    { "key": "sled-pull", "label": "Sled Pull", "exerciseId": "sled-pull", "spec": "50 m" },
+    { "key": "bbj", "label": "Burpee Broad Jumps", "exerciseId": "burpee-broad-jump", "spec": "80 m" },
+    { "key": "row", "label": "Rowing", "exerciseId": "rowing", "spec": "1000 m" },
+    { "key": "farmers", "label": "Farmers Carry", "exerciseId": "farmers-carry", "spec": "200 m" },
+    { "key": "lunges", "label": "Sandbag Lunges", "exerciseId": "sandbag-lunges", "spec": "100 m" },
+    { "key": "wall-balls", "label": "Wall Balls", "exerciseId": "wall-balls", "spec": "100 reps" }
+  ],
+  "divisions": [
+    { "id": "open-women", "label": "Open · Women", "sledPushKg": 102, "sledPullKg": 78, "farmersKg": 16, "sandbagKg": 10, "wallBallKg": 4, "wallBallTargetM": 2.7, "wallBallReps": 100 },
+    { "id": "open-men", "label": "Open · Men", "sledPushKg": 152, "sledPullKg": 103, "farmersKg": 24, "sandbagKg": 20, "wallBallKg": 6, "wallBallTargetM": 3.0, "wallBallReps": 100 },
+    { "id": "pro-women", "label": "Pro · Women", "sledPushKg": 152, "sledPullKg": 103, "farmersKg": 24, "sandbagKg": 20, "wallBallKg": 6, "wallBallTargetM": 2.7, "wallBallReps": 100 },
+    { "id": "pro-men", "label": "Pro · Men", "sledPushKg": 202, "sledPullKg": 153, "farmersKg": 32, "sandbagKg": 30, "wallBallKg": 9, "wallBallTargetM": 3.0, "wallBallReps": 100 },
+    { "id": "doubles-women", "label": "Doubles · Women", "sledPushKg": 102, "sledPullKg": 78, "farmersKg": 16, "sandbagKg": 10, "wallBallKg": 4, "wallBallTargetM": 2.7, "wallBallReps": 100 },
+    { "id": "doubles-men", "label": "Doubles · Men", "sledPushKg": 152, "sledPullKg": 103, "farmersKg": 24, "sandbagKg": 20, "wallBallKg": 6, "wallBallTargetM": 3.0, "wallBallReps": 100 },
+    { "id": "doubles-mixed", "label": "Doubles · Mixed", "sledPushKg": 152, "sledPullKg": 103, "farmersKg": 24, "sandbagKg": 20, "wallBallKg": 6, "wallBallTargetM": 2.7, "wallBallReps": 100 }
+  ],
+  "tips": {
+    "ski": "Use long, hip-driven pulls at a sustainable split; this is the warm-up for the day, not a sprint.",
+    "sled-push": "Low hips, locked arms, short fast steps. Train heavy sled pushes on fatigued legs.",
+    "sled-pull": "Sit low and use your legs: lean back, hand over hand. Practise rope handling so it never tangles.",
+    "bbj": "Pick a steady rhythm and land softly. Step-ups instead of jump-backs save energy.",
+    "row": "Legs-body-arms, damper 4–6, hold a steady split. Use it to bring your heart rate down a touch.",
+    "farmers": "Grip is the limiter: train heavy carries and dead hangs. Short, quick steps.",
+    "lunges": "Touch the back knee every rep. Train walking lunges for distance, not just reps.",
+    "wall-balls": "Break early into planned sets (e.g. 25s or 20s). Practise them straight after running."
+  }
+}

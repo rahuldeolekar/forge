@@ -1,4 +1,4 @@
-export default [
+const exercises = [
   { id: "back-squat", n: "Back Squat", al: ["barbell squat", "high-bar squat", "squat"], c: "strength", eq: ["barbell"], p: ["quads", "glutes"], s: ["adductors", "hamstrings", "lower-back", "upper-abs"], pat: "squat", m: "c", d: 2, t: "weight_reps", met: 6,
     setup: "Bar on the upper traps, hands just outside the shoulders, feet shoulder width with toes slightly out.",
     cues: ["Big breath and brace before you unrack and before every rep", "Break at the hips and knees together and sit down between your heels", "Push the knees out in line with the toes", "Keep the whole foot planted and drive up, chest leading"],
@@ -187,3 +187,4 @@ export default [
     mis: ["Rounding the back off the floor", "Pressing it out instead of pulling under"],
     sub: ["kettlebell-snatch", "thruster", "kettlebell-swing"], perSide: true },
 ];
+export default exercises;

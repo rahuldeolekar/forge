@@ -1,4 +1,4 @@
-export default [
+const exercises = [
   // Hyrox stations
   { id: "ski-erg", n: "SkiErg", al: ["ski erg", "ski", "hyrox ski"], c: "hyrox", eq: ["ski-erg"], p: ["lats", "triceps"], s: ["upper-abs", "glutes", "hamstrings", "front-delts"], pat: "pull", m: "c", d: 1, t: "distance_time", met: 9,
     setup: "Stand facing the SkiErg, feet hip width, handles overhead. Hyrox race distance: 1000 m.",
@@ -244,3 +244,4 @@ export default [
     mis: ["Front knee caving on landing", "Shallow lunges"],
     sub: ["walking-lunge", "jump-squat", "skater-jump"] },
 ];
+export default exercises;
