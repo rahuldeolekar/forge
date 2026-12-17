@@ -54,9 +54,16 @@ export function SessionView({ mode }: { mode: "summary" | "detail" }) {
   const secondary = ([...new Set(worked.flatMap((l) => map[l.exerciseId]?.secondaryMuscles ?? []))] as MuscleId[]).filter((m) => !primary.includes(m));
   const date = new Date(session.startedAt);
 
+  const intervalFormat = session.kind === "interval" ? (session.notes ?? "").split(" · ")[0] || "Intervals" : "";
+  const intervalRounds = session.kind === "interval" ? /(\d+) rounds?/.exec(session.notes ?? "")?.[1] : undefined;
   const stats = [
     { icon: Clock, label: "Time", value: formatDuration(t.durationSec) },
-    ...(isCardio && cardioLog?.distanceM
+    ...(session.kind === "interval"
+      ? [
+          { icon: Layers, label: "Format", value: intervalFormat },
+          { icon: Dumbbell, label: "Rounds", value: intervalRounds ?? "—" },
+        ]
+      : isCardio && cardioLog?.distanceM
       ? [
           { icon: Layers, label: "Distance", value: `${(cardioLog.distanceM / 1000).toFixed(2)} km` },
           { icon: Dumbbell, label: "Pace", value: cardioLog.durationSec ? `${formatPace(cardioLog.durationSec / (cardioLog.distanceM / 1000))}/km` : "—" },

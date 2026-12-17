@@ -42,6 +42,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     { href: "/profile", label: "Profile", icon: User },
     { href: "/settings", label: "Settings", icon: Settings },
   ];
+  const secondaryActive = secondary.some((n) => path.startsWith(n.href));
 
   return (
     <div className="relative z-[1] flex min-h-dvh">
@@ -71,7 +72,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </button>
         <nav className="flex flex-col gap-1">
           {NAV_ITEMS.map((n) => (
-            <SidebarLink key={n.href} href={n.href} label={n.label} icon={n.icon} active={n.match(path)} collapsed={collapsed} />
+            <SidebarLink key={n.href} href={n.href} label={n.label} icon={n.icon} active={!secondaryActive && n.match(path)} collapsed={collapsed} />
           ))}
         </nav>
         <div className="my-4 h-px bg-[var(--border)]" />

@@ -286,6 +286,7 @@ export const liveSetSchema = z.object({
   durationSec: z.number().min(0).optional(),
   distanceM: z.number().min(0).optional(),
   calories: z.number().min(0).optional(),
+  heartRateAvg: z.number().min(30).max(250).optional(),
   note: z.string().max(300).optional(),
   done: z.boolean(),
   completedAt: z.number().optional(),

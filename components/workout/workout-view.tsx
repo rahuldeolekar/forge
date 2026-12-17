@@ -8,6 +8,7 @@ import {
   ArrowDown, ArrowUp, Check, ChevronDown, ChevronLeft, ChevronRight, Info, ListOrdered, Plus, Repeat, SkipForward, Trash2, TrendingUp,
 } from "lucide-react";
 import { toast } from "sonner";
+import { useWakeLock } from "@/lib/hooks/use-wake-lock";
 import { useWorkout } from "@/lib/stores/workout";
 import { useRest } from "@/lib/stores/rest";
 import { useExercises, useSettings } from "@/lib/hooks/data";
@@ -29,30 +30,6 @@ import { RestBar, useNow } from "./rest-timer";
 import { cn } from "@/lib/utils";
 
 /** Keep the screen awake during a workout (where supported). */
-function useWakeLock(active: boolean) {
-  React.useEffect(() => {
-    if (!active || !("wakeLock" in navigator)) return;
-    let lock: WakeLockSentinel | null = null;
-    let cancelled = false;
-    const acquire = async () => {
-      try {
-        lock = await navigator.wakeLock.request("screen");
-        if (cancelled) void lock.release();
-      } catch {
-        /* denied or unsupported */
-      }
-    };
-    void acquire();
-    const onVis = () => document.visibilityState === "visible" && void acquire();
-    document.addEventListener("visibilitychange", onVis);
-    return () => {
-      cancelled = true;
-      document.removeEventListener("visibilitychange", onVis);
-      void lock?.release();
-    };
-  }, [active]);
-}
-
 const blockLetter = (live: LiveExercise[], blockId: string) => {
   const ids = [...new Set(live.filter((l) => l.blockType !== "single").map((l) => l.blockId))];
   return String.fromCharCode(65 + Math.max(0, ids.indexOf(blockId)));

@@ -189,7 +189,12 @@ export interface FinishResult {
 }
 
 /** Persist completed sets as logs, recompute records, estimate calories and close the session. */
-export async function finishWorkout(sessionId: string, patch: Partial<Pick<Session, "notes" | "perceivedEffort" | "name">> = {}): Promise<FinishResult> {
+/** Finish a session. `endedAt` lets past activities (e.g. a logged run) keep their real duration. */
+export async function finishWorkout(
+  sessionId: string,
+  patch: Partial<Pick<Session, "notes" | "perceivedEffort" | "name" | "cardio">> = {},
+  endedAt?: number,
+): Promise<FinishResult> {
   const session = await repos.sessions.get(sessionId);
   if (!session) throw new Error("Workout not found");
   const settings = await repos.settings.get();
@@ -217,7 +222,7 @@ export async function finishWorkout(sessionId: string, patch: Partial<Pick<Sessi
       logs.push({
         id, createdAt: completedAt, updatedAt: now, sessionId: session.id, exerciseId: le.exerciseId, order, setIndex,
         setType: s.setType, weight: s.weightKg, unit: settings.units, reps: s.reps, rpe: s.rpe, durationSec: s.durationSec,
-        distanceM: s.distanceM, calories: s.calories, note: s.note, completedAt, prs,
+        distanceM: s.distanceM, calories: s.calories, heartRateAvg: s.heartRateAvg, note: s.note, completedAt, prs,
       });
       earlier.push(s);
     }
@@ -227,13 +232,14 @@ export async function finishWorkout(sessionId: string, patch: Partial<Pick<Sessi
   await repos.setLogs.purgeSession(session.id);
   await repos.setLogs.bulkPut(logs);
   for (const id of exIds) await repos.personalRecords.recompute(id);
-  const durationSec = (now - session.startedAt) / 1000;
+  const end = endedAt ?? now;
+  const durationSec = (end - session.startedAt) / 1000;
   const updated: Session = {
     ...session,
     ...patch,
     live,
     status: "completed",
-    endedAt: now,
+    endedAt: end,
     caloriesEst: estimateSessionCalories(metItems, settings.weightKg ?? 75, durationSec),
     updatedAt: now,
   };
