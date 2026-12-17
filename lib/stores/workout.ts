@@ -33,6 +33,7 @@ interface WorkoutState {
   toggleSkip: (ei: number) => void;
   move: (from: number, to: number) => void;
   setNotes: (notes: string) => void;
+  patchSession: (patch: Partial<Session>) => void;
   clearCelebration: () => void;
   reset: () => void;
 }
@@ -166,6 +167,7 @@ export const useWorkout = create<WorkoutState>()((set, get) => {
     }),
 
     setNotes: (notes) => mutate((s) => { s.notes = notes; }),
+    patchSession: (patch) => mutate((s) => { Object.assign(s, patch); }),
     clearCelebration: () => set({ celebration: null }),
     reset: () => set({ session: null, history: {}, celebration: null }),
   };
