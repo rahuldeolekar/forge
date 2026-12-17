@@ -216,7 +216,8 @@ export async function generateDemoData(now = Date.now()): Promise<void> {
     const m: BodyMetric = { id: uid(), createdAt: t, updatedAt: t, date: isoDate(t), weightKg: Math.round((trend + (rand() - 0.5) * 0.9) * 10) / 10 };
     if (d % 28 === 0) {
       m.bodyFatPct = Math.round((18 - (WEEKS * 7 - d) * 0.03) * 10) / 10;
-      m.measurements = { chest: 102 + (WEEKS * 7 - d) * 0.01, waist: 86 - (WEEKS * 7 - d) * 0.03, hips: 98, arm: 36 + (WEEKS * 7 - d) * 0.008, thigh: 58 };
+      const half = (v: number) => Math.round(v * 2) / 2;
+      m.measurements = { chest: half(102 + (WEEKS * 7 - d) * 0.01), waist: half(86 - (WEEKS * 7 - d) * 0.03), hips: 98, arm: half(36 + (WEEKS * 7 - d) * 0.008), thigh: 58 };
     }
     metrics.push(m);
   }

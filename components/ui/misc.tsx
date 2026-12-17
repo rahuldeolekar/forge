@@ -36,13 +36,15 @@ export function PageSkeleton() {
 /** Designed empty state with a small line illustration and one clear call to action. */
 export function EmptyState({
   title, body, action, icon = "bar", className,
-}: { title: string; body?: string; action?: React.ReactNode; icon?: "bar" | "chart" | "trophy" | "list" | "chat"; className?: string }) {
+}: { title: string; body?: string; action?: React.ReactNode; icon?: "bar" | "chart" | "trophy" | "list" | "chat" | "image" | "timer"; className?: string }) {
   const paths: Record<string, React.ReactNode> = {
     bar: <><rect x="8" y="27" width="48" height="6" rx="3" /><rect x="14" y="17" width="6" height="26" rx="2" /><rect x="44" y="17" width="6" height="26" rx="2" /><rect x="4" y="22" width="6" height="16" rx="2" /><rect x="54" y="22" width="6" height="16" rx="2" /></>,
     chart: <><path d="M6 52h52" /><path d="M10 44l12-14 10 8 16-20 8 6" /><circle cx="48" cy="18" r="3" /></>,
     trophy: <><path d="M20 10h24v12a12 12 0 0 1-24 0z" /><path d="M20 14H12a6 6 0 0 0 8 10M44 14h8a6 6 0 0 1-8 10M32 34v10M22 52h20M26 44h12v8H26z" /></>,
     list: <><rect x="12" y="10" width="40" height="44" rx="6" /><path d="M20 22h24M20 32h24M20 42h14" /></>,
     chat: <><path d="M10 14h44v28H30l-10 10V42H10z" /><path d="M20 26h24M20 33h14" /></>,
+    image: <><rect x="8" y="12" width="48" height="40" rx="6" /><circle cx="24" cy="26" r="5" /><path d="M8 46l14-12 10 8 10-10 14 14" /></>,
+    timer: <><circle cx="32" cy="36" r="18" /><path d="M32 36V26M26 10h12M32 10v8" /></>,
   };
   return (
     <div className={cn("flex flex-col items-center px-6 py-10 text-center", className)}>

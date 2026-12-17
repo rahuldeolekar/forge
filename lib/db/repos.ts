@@ -246,6 +246,20 @@ export function createRepos(db: () => ForgeDB = getDb) {
     personalRecords,
     settings,
     kv,
+    /** Progress photos stay on this device only: never exported to the coach or synced. */
+    photos: {
+      async put(blob: Blob): Promise<string> {
+        const id = uid();
+        await db().photos.put({ id, blob, createdAt: Date.now() });
+        return id;
+      },
+      async get(id: string): Promise<Blob | undefined> {
+        return (await db().photos.get(id))?.blob;
+      },
+      async remove(id: string): Promise<void> {
+        await db().photos.delete(id);
+      },
+    },
   };
 }
 

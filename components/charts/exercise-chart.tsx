@@ -77,6 +77,7 @@ export function ExerciseChart({ exercise, logs, units, distanceUnit = "km", heig
         <Segmented size="sm" label="Chart metric" value={metric} onChange={setMetric} options={metrics} className="mb-3" />
       ) : <div className="h-11" />}
       <ChartFrame
+        toggle="overlay"
         summary={summary}
         height={height}
         table={{ columns: ["Date", label, "PR"], rows: [...data].reverse().map((d) => [fmtDate(d.date), fmt(d.v), d.pr ? "Yes" : ""]) }}
@@ -113,7 +114,7 @@ export function ExerciseChart({ exercise, logs, units, distanceUnit = "km", heig
                 ) : <g key={props.index} />
               }
               activeDot={{ r: 6, stroke: "var(--surface-1)", strokeWidth: 2, fill: "var(--chart-line)", style: { cursor: "pointer" } }}
-              animationDuration={700}
+              isAnimationActive={false}
             />
           </LineChart>
         </ResponsiveContainer>

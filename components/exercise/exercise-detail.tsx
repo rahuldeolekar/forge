@@ -132,7 +132,7 @@ export function ExerciseDetail() {
             </a>
           ) : null}
 
-          <Tabs.Root defaultValue="how" className="mt-7">
+          <Tabs.Root key={id} defaultValue={["how", "cues", "mistakes", "history", "subs"].includes(params.get("tab") ?? "") ? params.get("tab")! : "how"} className="mt-7">
             <Tabs.List aria-label="Exercise details" className="no-scrollbar -mx-1 flex gap-1 overflow-x-auto rounded-2xl bg-surface-1 p-1">
               <Tabs.Trigger value="how" className={TAB_CLS}>How to</Tabs.Trigger>
               <Tabs.Trigger value="cues" className={TAB_CLS}>Form cues</Tabs.Trigger>

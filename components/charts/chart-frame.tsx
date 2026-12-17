@@ -9,8 +9,10 @@ import { cn } from "@/lib/utils";
  * so no information is carried by colour or shape alone.
  */
 export function ChartFrame({
-  summary, table, children, className, height = 220,
+  summary, table, children, className, height = 220, toggle = "inline",
 }: {
+  /** "overlay" floats the table toggle above the chart (for charts with their own control row). */
+  toggle?: "inline" | "overlay";
   summary: string;
   table: { columns: string[]; rows: (string | number)[][] };
   children: React.ReactNode;
@@ -21,15 +23,18 @@ export function ChartFrame({
   return (
     <figure className={cn("relative", className)}>
       <figcaption className="sr-only">{summary}</figcaption>
-      <button
-        type="button"
-        onClick={() => setAsTable((v) => !v)}
-        className="absolute -top-11 right-0 grid size-9 place-items-center rounded-xl text-fg-2 hover:bg-surface-2 hover:text-fg"
-        aria-label={asTable ? "Show chart" : "Show data as table"}
-        aria-pressed={asTable}
-      >
-        {asTable ? <LineIcon className="size-4" /> : <Table2 className="size-4" />}
-      </button>
+      <div className={toggle === "overlay" ? "absolute -top-12 right-0" : "-mt-1 mb-1 flex justify-end"}>
+        <button
+          type="button"
+          onClick={() => setAsTable((v) => !v)}
+          className="inline-flex h-10 items-center gap-1.5 rounded-xl px-2.5 text-xs font-medium text-fg-2 hover:bg-surface-2 hover:text-fg"
+          aria-label={asTable ? "Show chart" : "Show data as table"}
+          aria-pressed={asTable}
+        >
+          {asTable ? <LineIcon className="size-4" aria-hidden /> : <Table2 className="size-4" aria-hidden />}
+          <span aria-hidden>{asTable ? "Chart" : "Table"}</span>
+        </button>
+      </div>
       {asTable ? (
         <div className="max-h-[320px] overflow-auto rounded-2xl border border-line" style={{ minHeight: height }}>
           <table className="w-full text-sm">
