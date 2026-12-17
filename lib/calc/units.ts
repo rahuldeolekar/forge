@@ -26,8 +26,7 @@ export function toKg(value: number, unit: "kg" | "lb"): number {
 
 export function formatWeight(kg: number, unit: "kg" | "lb"): string {
   const v = displayWeight(kg, unit);
-  const s = Number.isInteger(v) ? String(v) : v.toFixed(unit === "kg" ? (Number.isInteger(v * 2) ? 1 : 2) : 1);
-  return `${s.replace(/\.0+$/, "")} ${unit}`;
+  return `${Number(v.toFixed(unit === "kg" ? 2 : 1))} ${unit}`;
 }
 
 export function kmToMi(km: number): number {

@@ -1,0 +1,76 @@
+"use client";
+
+import * as React from "react";
+import { Table2, LineChart as LineIcon } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+/**
+ * Wraps a chart with an accessible text summary and a "view as table" toggle,
+ * so no information is carried by colour or shape alone.
+ */
+export function ChartFrame({
+  summary, table, children, className, height = 220,
+}: {
+  summary: string;
+  table: { columns: string[]; rows: (string | number)[][] };
+  children: React.ReactNode;
+  className?: string;
+  height?: number;
+}) {
+  const [asTable, setAsTable] = React.useState(false);
+  return (
+    <figure className={cn("relative", className)}>
+      <figcaption className="sr-only">{summary}</figcaption>
+      <button
+        type="button"
+        onClick={() => setAsTable((v) => !v)}
+        className="absolute -top-11 right-0 grid size-9 place-items-center rounded-xl text-fg-2 hover:bg-surface-2 hover:text-fg"
+        aria-label={asTable ? "Show chart" : "Show data as table"}
+        aria-pressed={asTable}
+      >
+        {asTable ? <LineIcon className="size-4" /> : <Table2 className="size-4" />}
+      </button>
+      {asTable ? (
+        <div className="max-h-[320px] overflow-auto rounded-2xl border border-line" style={{ minHeight: height }}>
+          <table className="w-full text-sm">
+            <thead className="sticky top-0 bg-surface-2 text-left text-fg-2">
+              <tr>{table.columns.map((c) => <th key={c} scope="col" className="px-3 py-2 font-medium">{c}</th>)}</tr>
+            </thead>
+            <tbody className="tabular">
+              {table.rows.map((r, i) => (
+                <tr key={i} className="border-t border-line">
+                  {r.map((c, j) => <td key={j} className="px-3 py-2 text-fg">{c}</td>)}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <div aria-hidden style={{ height }}>{children}</div>
+      )}
+    </figure>
+  );
+}
+
+/** Tooltip shell shared by all charts: text in text inks, a colour swatch carries identity. */
+export function ChartTooltip({ title, rows }: { title: string; rows: { label: string; value: string; colour?: string }[] }) {
+  return (
+    <div className="rounded-xl border border-line-strong bg-surface-2 px-3 py-2 text-sm shadow-xl">
+      <p className="mb-1 font-semibold text-fg">{title}</p>
+      {rows.map((r) => (
+        <p key={r.label} className="flex items-center gap-2 text-fg-2">
+          {r.colour ? <span className="size-2.5 rounded-sm" style={{ background: r.colour }} /> : null}
+          <span>{r.label}</span>
+          <span className="ml-auto pl-3 font-semibold tabular text-fg">{r.value}</span>
+        </p>
+      ))}
+    </div>
+  );
+}
+
+export const AXIS_PROPS = {
+  stroke: "var(--text-3)",
+  tick: { fill: "var(--text-3)", fontSize: 11 },
+  tickLine: false,
+  axisLine: false,
+} as const;

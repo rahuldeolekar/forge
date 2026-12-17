@@ -288,6 +288,7 @@ export const liveSetSchema = z.object({
   calories: z.number().min(0).optional(),
   note: z.string().max(300).optional(),
   done: z.boolean(),
+  completedAt: z.number().optional(),
   setLogId: z.string().optional(),
   prs: z.array(prTypeSchema).optional(),
 });
