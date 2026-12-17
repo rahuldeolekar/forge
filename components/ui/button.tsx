@@ -19,7 +19,7 @@ export const buttonVariants = cva(
         cyan: "bg-cyan text-[#06222a] hover:brightness-105",
       },
       size: {
-        sm: "h-9 rounded-xl px-3 text-sm [&_svg]:size-4",
+        sm: "h-10 rounded-xl px-3.5 text-sm [&_svg]:size-4",
         md: "h-12 rounded-2xl px-4 text-[15px] [&_svg]:size-[18px]",
         lg: "h-14 rounded-2xl px-6 text-base [&_svg]:size-5",
         xl: "h-16 rounded-3xl px-7 text-lg [&_svg]:size-6",

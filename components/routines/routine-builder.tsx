@@ -229,7 +229,7 @@ export function RoutineBuilder() {
           value={r.name}
           onChange={(e) => update({ ...r, name: e.target.value })}
           onFocus={(e) => params.get("new") && e.target.select()}
-          className="w-full bg-transparent font-display text-4xl font-bold uppercase text-fg outline-none placeholder:text-fg-3"
+          className="w-full rounded-xl bg-transparent font-display text-4xl font-bold uppercase text-fg outline-none focus-visible:bg-surface-2 placeholder:text-fg-3"
           maxLength={80}
           placeholder="Routine name"
         />

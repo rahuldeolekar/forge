@@ -152,7 +152,7 @@ const PAIN = /\b(pain|hurt|hurts|injur|tweak|strain|sprain|sharp|numb|tingl|swol
 /** Pick up to `n` exercises for a muscle using the athlete's equipment, compounds first. */
 function pickFor(m: MuscleId, exercises: Exercise[], equipment: string[], used: Set<string>, n = 1): Exercise[] {
   return exercises
-    .filter((e) => e.primaryMuscles.includes(m) && !used.has(e.id) && isAvailable(e.equipment, equipment as never) && (e.trackingType === "weight_reps" || e.trackingType === "reps"))
+    .filter((e) => e.primaryMuscles.includes(m) && !used.has(e.id) && (e.category === "strength" || e.category === "core") && isAvailable(e.equipment, equipment as never) && (e.trackingType === "weight_reps" || e.trackingType === "reps"))
     .sort((a, b) => (a.mechanic === "compound" ? 0 : 1) - (b.mechanic === "compound" ? 0 : 1) || a.difficulty - b.difficulty)
     .slice(0, n);
 }
@@ -213,16 +213,25 @@ export function ruleBasedReply(message: string, ctx: CoachContext, exercises: Ex
 
   const wantsSession = /(build|make|create|give me|plan).*(session|workout|routine)|lagging|neglect|waiting/.test(m);
   if (wantsSession) {
-    const targets: MuscleId[] = (ctx.recovery.neglected.length
-      ? MUSCLES.filter((x) => ctx.recovery.neglected.includes(x.name)).map((x) => x.id)
-      : MUSCLES.filter((x) => !ctx.recovery.high.includes(x.name) && !ctx.recovery.moderate.includes(x.name)).map((x) => x.id)
-    ).filter((x) => x !== "neck").slice(0, 5);
+    // Overdue muscles first, topped up with fully recovered ones, to make a 4–5 exercise session.
+    const overdue = MUSCLES.filter((x) => ctx.recovery.neglected.includes(x.name)).map((x) => x.id);
+    const fresh = MUSCLES.filter((x) => !ctx.recovery.high.includes(x.name) && !ctx.recovery.moderate.includes(x.name)).map((x) => x.id);
+    const targets: MuscleId[] = [...new Set([...overdue, ...fresh])].filter((x) => x !== "neck");
     const used = new Set<string>();
-    const picks = targets.flatMap((t) => {
-      const p = pickFor(t, exercises, ctx.profile.equipment, used);
-      p.forEach((e) => used.add(e.id));
-      return p;
-    });
+    const covered = new Set<MuscleId>();
+    const picks: Exercise[] = [];
+    for (const t of targets) {
+      if (picks.length >= 5) break;
+      if (covered.has(t)) continue;
+      const [e] = pickFor(t, exercises, ctx.profile.equipment, used);
+      if (!e) continue;
+      used.add(e.id);
+      picks.push(e);
+      e.primaryMuscles.forEach((m) => covered.add(m));
+    }
+    // Compounds first, the way a session is normally ordered.
+    picks.sort((a, b) => (a.mechanic === "compound" ? 0 : 1) - (b.mechanic === "compound" ? 0 : 1));
+    const named = overdue.length ? overdue : targets.slice(0, 4);
     if (picks.length) {
       actions.push({
         type: "propose_routine",
@@ -237,7 +246,7 @@ export function ruleBasedReply(message: string, ctx: CoachContext, exercises: Ex
         })),
       });
       return {
-        text: `Here's a short session aimed at your ${list(targets.map((t) => MUSCLES.find((x) => x.id === t)!.name), 5)}. Every exercise uses kit you have. Preview it, tweak it, and save it as a routine.`,
+        text: `Here's a short session aimed at your ${list(named.map((t) => MUSCLES.find((x) => x.id === t)!.name), 5)}${overdue.length ? ", topped up with muscles that are fully recovered" : ""}. Every exercise uses kit you have. Preview it, tweak it, and save it as a routine.`,
         actions,
         quickReplies: ["Is my volume balanced?", "What should I train today?"],
       };
@@ -261,4 +270,27 @@ export function ruleBasedReply(message: string, ctx: CoachContext, exercises: Ex
     actions,
     quickReplies: ["What should I train today?", "Build me a session for what's lagging", "Have I stalled on anything?"],
   };
+}
+
+/** The weekly "Coach's note" when the AI coach isn't available. */
+export function ruleBasedNote(ctx: CoachContext): string {
+  if (!ctx.recentSessions.length) {
+    return "Welcome in. This week is about showing up and learning the movements — leave a couple of reps in the tank on every set, and log everything so I can start spotting patterns for you.";
+  }
+  const parts: string[] = [];
+  const w = ctx.week;
+  parts.push(
+    w.sessionsThisWeek >= w.target
+      ? `${w.sessionsThisWeek} sessions this week — target met${w.streakWeeks > 1 ? `, and that's ${w.streakWeeks} weeks in a row` : ""}.`
+      : `${w.sessionsThisWeek} of ${w.target} sessions so far this week${w.streakWeeks ? `, with a ${w.streakWeeks}-week streak on the line` : ""}.`,
+  );
+  const rising = risingLifts(ctx)[0];
+  if (rising) parts.push(`${rising.name} is the standout: estimated 1RM up ${rising.gain.toFixed(1)} kg on a month ago.`);
+  else if (ctx.recentPRs[0]) parts.push(`Latest PR: ${ctx.recentPRs[0].exercise} (${ctx.recentPRs[0].type.toLowerCase()}, ${ctx.recentPRs[0].value}).`);
+  const stalled = stalledLifts(ctx)[0];
+  if (w.deloadWeek) parts.push("It's a deload week, so lighter loads are the plan — use them to sharpen technique.");
+  else if (stalled) parts.push(`Next focus: ${stalled.name} has levelled off, so try a different rep range for the next three weeks.`);
+  else if (ctx.recovery.neglected.length) parts.push(`Next focus: give your ${list(ctx.recovery.neglected, 3)} a few direct sets.`);
+  if (ctx.recovery.high.length) parts.push(`Your ${list(ctx.recovery.high, 2)} worked hard recently — sleep and protein do the rest.`);
+  return parts.join(" ");
 }

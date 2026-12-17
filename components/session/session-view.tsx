@@ -31,6 +31,11 @@ export function SessionView({ mode }: { mode: "summary" | "detail" }) {
   const params = useSearchParams();
   const id = params.get("id") ?? "";
   const badges = (params.get("badges") ?? "").split(",").filter(Boolean);
+  // The summary celebrates these itself, so the global badge watcher shouldn't repeat them.
+  const badgeKey = badges.join(",");
+  React.useEffect(() => {
+    for (const k of badgeKey.split(",").filter(Boolean)) void repos.achievements.update(`ach-${k}`, { seen: true });
+  }, [badgeKey]);
   const router = useRouter();
   const session = useLiveQuery(() => (id ? repos.sessions.get(id) : Promise.resolve(undefined)), [id]);
   const logs = useLiveQuery(() => (id ? repos.setLogs.forSession(id) : Promise.resolve([])), [id]);

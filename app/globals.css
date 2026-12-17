@@ -158,10 +158,12 @@ body::before {
 
 ::selection { background: var(--accent); color: var(--accent-fg); }
 
-:focus-visible {
-  outline: 2px solid var(--accent-ink);
-  outline-offset: 2px;
-  border-radius: 8px;
+/* In the base layer so components can opt into their own focus treatment with utilities. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--accent-ink);
+    outline-offset: 2px;
+  }
 }
 
 .tabular { font-variant-numeric: tabular-nums; }
