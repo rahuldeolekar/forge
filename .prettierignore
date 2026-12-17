@@ -1,0 +1,8 @@
+.next
+node_modules
+public/serwist
+docs/screenshots
+test-results
+playwright-report
+data/exercises.json
+package-lock.json
