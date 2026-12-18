@@ -83,7 +83,7 @@ export function ExerciseChart({ exercise, logs, units, distanceUnit = "km", heig
         table={{ columns: ["Date", label, "PR"], rows: [...data].reverse().map((d) => [fmtDate(d.date), fmt(d.v), d.pr ? "Yes" : ""]) }}
       >
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart
+          <LineChart accessibilityLayer={false}
             data={rows}
             margin={{ top: 8, right: 8, bottom: 0, left: -12 }}
             onClick={(e) => {

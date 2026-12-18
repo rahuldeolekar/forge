@@ -91,8 +91,8 @@ export function ExploreView() {
           onChange={setMode}
           options={[{ value: "select", label: "Explore" }, { value: "heat", label: "Recovery" }]}
         />
-        <Button size="sm" variant="secondary" onClick={() => setView(view === "front" ? "back" : "front")} aria-label={`Show ${view === "front" ? "back" : "front"} view (F)`}>
-          <RotateCcw /> {view === "front" ? "Front" : "Back"}
+        <Button size="sm" variant="secondary" onClick={() => setView(view === "front" ? "back" : "front")} aria-keyshortcuts="F" title="Flip the body (F)">
+          <RotateCcw aria-hidden /> {view === "front" ? "Show back" : "Show front"}
         </Button>
       </div>
       <div className="no-scrollbar -mx-4 mb-2 flex gap-2 overflow-x-auto px-4 sm:-mx-5 sm:px-5 lg:mx-0 lg:flex-wrap lg:px-0" role="group" aria-label="Select a muscle group">

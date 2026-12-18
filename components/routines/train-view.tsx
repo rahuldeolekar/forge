@@ -53,16 +53,16 @@ function WeekPlanner() {
               key={d}
               type="button"
               onClick={() => setDay(i)}
-              aria-label={`${DAY_NAMES[i]}: ${rs.length ? rs.map((r) => r.name).join(", ") : "rest"}. Edit`}
               className={cn("flex min-h-[92px] flex-col items-center gap-1.5 rounded-2xl border p-1.5 pt-2 text-center transition-colors hover:bg-surface-2",
                 today ? "border-[var(--accent-ink)] bg-accent-soft" : "border-line bg-surface-1")}
             >
-              <span className={cn("text-xs font-semibold", today ? "text-accent-ink" : "text-fg-2")}>{d}</span>
+              <span className="sr-only">{`${DAY_NAMES[i]}: ${rs.length ? rs.map((r) => r.name).join(", ") : "rest"}. Edit`}</span>
+              <span aria-hidden className={cn("text-xs font-semibold", today ? "text-accent-ink" : "text-fg-2")}>{d}</span>
               {rs.length ? rs.slice(0, 2).map((r) => (
-                <span key={r.id} className="line-clamp-2 w-full rounded-lg px-0.5 py-1 text-[11px] font-semibold leading-tight [overflow-wrap:anywhere] text-fg" style={{ background: `color-mix(in oklab, ${r.colour} 22%, transparent)` }}>
+                <span key={r.id} aria-hidden className="line-clamp-2 w-full rounded-lg px-0.5 py-1 text-[11px] font-semibold leading-tight [overflow-wrap:anywhere] text-fg" style={{ background: `color-mix(in oklab, ${r.colour} 22%, transparent)` }}>
                   {r.name.replace(/^(Starter|PPL|Hyrox) ?[-:·]? ?/i, "").split(" ").slice(0, 2).join(" ")}
                 </span>
-              )) : <span className="mt-2 text-[11px] text-fg-3">Rest</span>}
+              )) : <span aria-hidden className="mt-2 text-[11px] text-fg-3">Rest</span>}
             </button>
           );
         })}
@@ -186,7 +186,8 @@ function FavouriteListCard({ l }: { l: FavouriteList }) {
         </button>
         <Button size="sm" variant="secondary" disabled={!exs.length} onClick={async () => {
           const r = await routineFromExercises(l.name, l.exerciseIds, l.colour);
-          toast(`Routine “${r.name}” created`, { action: { label: "Open", onClick: () => router.push(`/routine?id=${r.id}`) } });
+          toast(`Routine “${r.name}” created`, { description: "Tweak sets and reps, then hit Start." });
+          router.push(`/routine?id=${r.id}`);
         }}>
           <Sparkles /> Make routine
         </Button>

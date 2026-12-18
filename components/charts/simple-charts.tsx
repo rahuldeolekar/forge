@@ -27,7 +27,7 @@ export function WeightChart({ points, unit, height = 200 }: { points: { date: nu
         table={{ columns: ["Date", `Weight (${unit})`, `7-day avg (${unit})`], rows: [...data].reverse().map((d) => [fmtDate(d.date), d.value, d.ma]) }}
       >
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -12 }}>
+          <LineChart accessibilityLayer={false} data={data} margin={{ top: 8, right: 8, bottom: 0, left: -12 }}>
             <CartesianGrid stroke="var(--chart-grid)" vertical={false} />
             <XAxis dataKey="date" tickFormatter={fmtDate} {...AXIS_PROPS} minTickGap={28} />
             <YAxis {...AXIS_PROPS} width={48} domain={["dataMin - 1", "dataMax + 1"]} tickFormatter={(v: number) => `${Math.round(v)}`} />
@@ -64,7 +64,7 @@ export function WeeklyBars({ rows, unit, label, height = 180, format = (v: numbe
       table={{ columns: ["Week of", `${label} (${unit})`], rows: [...data].reverse().map((d) => [d.label, format(d.value)]) }}
     >
       <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={data} margin={{ top: 8, right: 4, bottom: 0, left: -18 }} barCategoryGap="25%">
+        <BarChart accessibilityLayer={false} data={data} margin={{ top: 8, right: 4, bottom: 0, left: -18 }} barCategoryGap="25%">
           <CartesianGrid vertical={false} stroke="var(--chart-grid)" />
           <XAxis dataKey="label" {...AXIS_PROPS} interval="preserveStartEnd" minTickGap={18} />
           <YAxis {...AXIS_PROPS} width={44} allowDecimals={false} />
@@ -101,7 +101,7 @@ export function TimeLine({ points, label, format, lowerIsBetter, height = 180 }:
       table={{ columns: ["Date", label], rows: [...points].reverse().map((p) => [fmtDate(p.date), format(p.value)]) }}
     >
       <ResponsiveContainer width="100%" height="100%">
-        <LineChart data={points} margin={{ top: 8, right: 8, bottom: 0, left: -6 }}>
+        <LineChart accessibilityLayer={false} data={points} margin={{ top: 8, right: 8, bottom: 0, left: -6 }}>
           <CartesianGrid stroke="var(--chart-grid)" vertical={false} />
           <XAxis dataKey="date" tickFormatter={fmtDate} {...AXIS_PROPS} minTickGap={28} />
           <YAxis {...AXIS_PROPS} width={56} reversed={lowerIsBetter} domain={["auto", "auto"]} tickFormatter={format} />

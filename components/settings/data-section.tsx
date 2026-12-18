@@ -67,7 +67,7 @@ export function DataSection() {
         <Button variant="secondary" onClick={async () => download(`${prefix}-body-${dateStamp()}.csv`, await bodyCsv(), "text/csv")}><Download /> Body CSV</Button>
       </div>
       <div className="mt-2">
-        <input ref={fileRef} type="file" accept="application/json,.json" className="sr-only" id="import-file" data-testid="import-file" onChange={(e) => void onFile(e.target.files?.[0])} />
+        <input ref={fileRef} type="file" accept="application/json,.json" className="sr-only" id="import-file" aria-label="Choose a Forge backup file to import" tabIndex={-1} data-testid="import-file" onChange={(e) => void onFile(e.target.files?.[0])} />
         <Button variant="secondary" className="w-full" onClick={() => fileRef.current?.click()}><Upload /> Import a backup</Button>
       </div>
       {error ? <p role="alert" className="mt-3 rounded-2xl bg-danger-soft p-3 text-sm text-danger">{error}</p> : null}

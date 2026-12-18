@@ -102,8 +102,8 @@ export function Stepper({
           className={cn("flex min-w-0 flex-1 flex-col items-center justify-center rounded-2xl leading-none hover:bg-surface-2", size === "lg" ? "h-14" : "h-12")}
           aria-label={`${label}: ${shown}${unit ? ` ${unit}` : ""}. Tap to type`}
         >
-          <span className={cn("font-display font-bold tabular text-fg", size === "lg" ? "text-3xl" : "text-2xl")}>{shown}</span>
-          {unit ? <span className="mt-0.5 text-[11px] font-medium uppercase tracking-wider text-fg-3">{unit}</span> : null}
+          <span className={cn("font-display font-bold tabular text-fg", size === "lg" ? "text-3xl" : "text-2xl")}>{shown}</span>{" "}
+          {unit ? <span className="mt-0.5 text-[11px] font-medium uppercase tracking-wider text-fg-2">{unit}</span> : null}
         </button>
       )}
       <button

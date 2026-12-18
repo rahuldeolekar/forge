@@ -246,7 +246,7 @@ export function WorkoutView() {
                 className={cn("flex h-11 shrink-0 items-center gap-2 rounded-full border px-3.5 text-sm font-medium",
                   i === ci ? "border-transparent bg-fg text-bg" : "border-line-strong bg-surface-1 text-fg-2",
                   l.skipped && "line-through opacity-60")}>
-                {complete ? <Check className="size-4 text-accent-ink" aria-hidden /> : <span className="tabular text-xs opacity-70">{i + 1}</span>}
+                {complete ? <Check className="size-4 text-accent-ink" aria-hidden /> : <span className="tabular text-xs">{i + 1}</span>}
                 <span className="max-w-[140px] truncate">{e?.name ?? "…"}</span>
                 {l.blockType !== "single" ? <span className="rounded-md bg-cyan-soft px-1.5 text-[11px] font-bold text-cyan-ink">{blockLetter(live, l.blockId)}</span> : null}
                 <span className="sr-only">{d} of {l.sets.length} sets done{complete ? ", complete" : ""}</span>
