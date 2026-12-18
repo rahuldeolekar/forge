@@ -201,7 +201,7 @@ export function BodyView() {
   return (
     <div>
       <PageHeader title="Body" subtitle="Weight, measurements and progress photos." />
-      <div className="grid gap-4 lg:grid-cols-[1fr_380px]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="space-y-4">
           <section className="card p-5" aria-labelledby="trend-title">
             <div className="mb-2 flex items-baseline justify-between gap-3">

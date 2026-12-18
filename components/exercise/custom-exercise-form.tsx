@@ -101,7 +101,7 @@ export function CustomExerciseForm() {
     <form onSubmit={save} noValidate>
       <Button variant="ghost" size="sm" className="-ml-2 mb-4" onClick={() => router.back()}><ArrowLeft /> Back</Button>
       <PageHeader title={editId ? "Edit exercise" : "New exercise"} subtitle="Custom exercises work everywhere: routines, workouts, history and the coach." />
-      <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="space-y-6">
           <Card className="space-y-5">
             <Field label="Name" htmlFor="ex-name">

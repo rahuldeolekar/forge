@@ -113,7 +113,7 @@ export function CardioView() {
   return (
     <div>
       <PageHeader title="Log cardio" subtitle="Runs, rides, rows and swims — with pace and heart-rate zones." />
-      <div className="grid gap-4 lg:grid-cols-[1fr_380px]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
         <form onSubmit={save} className="card space-y-5 p-5" aria-label="Log a cardio session">
           <fieldset>
             <legend className="mb-2 text-sm font-medium text-fg-2">Activity</legend>

@@ -9,7 +9,7 @@ export function CoachView() {
   return (
     <div className="flex h-[calc(100dvh-10.5rem-env(safe-area-inset-bottom))] min-h-[480px] flex-col lg:h-[calc(100dvh-5rem)]">
       <PageHeader title="Coach" subtitle="Data-grounded advice, explained." />
-      <div className="grid min-h-0 flex-1 gap-6 lg:grid-cols-[1fr_340px]">
+      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex min-h-0 flex-col">
           <div className="mb-3 lg:hidden"><CoachNoteCompact /></div>
           <ChatPanel variant="page" />

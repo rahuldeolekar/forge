@@ -55,14 +55,14 @@ export function TimerBuilder() {
           A timer is running — tap to return <Play className="size-5" aria-hidden />
         </button>
       ) : null}
-      <div className="grid gap-4 lg:grid-cols-[1fr_340px]">
-        <section className="card p-5" aria-label="Timer settings">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <section className="card min-w-0 p-4 sm:p-5" aria-label="Timer settings">
           <Segmented
             label="Timer type"
             value={c.mode}
             onChange={(m) => setC({ ...DEFAULT_CONFIGS[m], prepSec: c.prepSec })}
             options={MODES.map((m) => ({ value: m, label: MODE_LABELS[m] }))}
-            className="flex w-full overflow-x-auto"
+            className="flex w-full [&_button]:px-1 sm:[&_button]:px-3"
             size="sm"
           />
           <p className="mt-3 text-sm text-fg-2">{MODE_HELP[c.mode]}</p>

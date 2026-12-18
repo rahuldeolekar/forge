@@ -239,7 +239,7 @@ export function TrainView() {
   return (
     <div>
       <PageHeader title="Train" subtitle="Plan the week, follow a program, or just start lifting." action={<Button onClick={() => start({ name: "Freestyle workout" })}><Play /> Empty workout</Button>} />
-      <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="min-w-0 space-y-8">
           <TodayCard />
           <WeekPlanner />
