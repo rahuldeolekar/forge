@@ -72,13 +72,13 @@ Working checklist for BUILD_SPEC.md. Ticked only after the item has been built *
 - [x] Rule-based coach fallback (no key / offline)
 
 ## Phase 7 — Polish
-- [ ] Onboarding (< 60 s, skippable steps, templates incl. Appendix A, baselines)
-- [ ] Gamification: weekly streaks, rings, badges, consistency level, unlock animation, badge cabinet
+- [x] Onboarding (< 60 s, skippable steps, templates incl. Appendix A, baselines)
+- [x] Gamification: weekly streaks, rings, badges, consistency level, unlock animation, badge cabinet
 - [x] Demo mode (separate DB, 12 weeks of history, ?demo=1)
-- [ ] Settings: units, bar, plates, rest defaults, theme, accent, haptics, sounds, reduced motion, max HR
-- [ ] Export JSON + CSV; import JSON with preview; delete all
+- [x] Settings: units, bar, plates, rest defaults, theme, accent, haptics, sounds, reduced motion, max HR
+- [x] Export JSON + CSV; import JSON with preview; delete all
 - [x] PWA: manifest, icons, Serwist offline, notifications, offline banner
-- [ ] Optional Supabase auth + sync + SQL migrations with RLS
+- [x] Optional Supabase auth + sync + SQL migrations with RLS
 - [x] Security headers (CSP etc.)
 - [ ] Motion polish, a11y pass (axe), performance pass
 - [ ] Screenshots of every screen at 390 + 1440 reviewed
