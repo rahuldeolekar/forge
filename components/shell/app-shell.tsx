@@ -65,10 +65,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           type="button"
           onClick={() => setCommandOpen(true)}
           className={cn("mb-4 flex h-11 items-center gap-2.5 rounded-2xl border border-line-strong bg-surface-2 px-3 text-sm text-fg-2 hover:text-fg", collapsed && "justify-center px-0")}
-          aria-label="Search (Ctrl+K)"
+          aria-keyshortcuts="Control+K Meta+K"
+          title="Search (Ctrl+K or ⌘K)"
         >
-          <Search className="size-4" />
-          {!collapsed ? (<><span className="flex-1 text-left">Search</span><kbd className="rounded-md bg-surface-3 px-1.5 py-0.5 text-[11px] font-semibold">⌘K</kbd></>) : null}
+          <Search className="size-4" aria-hidden />
+          {!collapsed ? (<><span className="flex-1 text-left">Search</span><kbd aria-hidden className="rounded-md bg-surface-3 px-1.5 py-0.5 text-[11px] font-semibold">⌘K</kbd></>) : <span className="sr-only">Search</span>}
         </button>
         <nav className="flex flex-col gap-1">
           {NAV_ITEMS.map((n) => (
