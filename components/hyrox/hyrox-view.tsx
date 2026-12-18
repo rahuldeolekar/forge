@@ -96,7 +96,7 @@ function ResultCard({ sim, previous, onDelete }: { sim: HyroxSimulation; previou
 
   return (
     <>
-      <Card className="hero-glow" aria-labelledby="result-title">
+      <section className="card hero-glow p-5" aria-labelledby="result-title">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <p id="result-title" className="text-sm font-medium text-fg-2">
@@ -128,7 +128,7 @@ function ResultCard({ sim, previous, onDelete }: { sim: HyroxSimulation; previou
             ))}
           </dl>
         </div>
-      </Card>
+      </section>
 
       <SectionTitle action={<Button variant="ghost" size="sm" onClick={() => openCoach("Look at my latest Hyrox simulation. What should I focus on for the next four weeks?")}><Sparkles /> Ask coach</Button>}>
         What to work on
