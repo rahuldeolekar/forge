@@ -1,4 +1,5 @@
-import { EQUIPMENT, type Settings } from "@/lib/schemas";
+import { EQUIPMENT } from "@/lib/constants";
+import type { Settings } from "@/lib/schemas";
 
 export const DEFAULT_SETTINGS: Settings = {
   id: "settings",

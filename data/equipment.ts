@@ -1,4 +1,5 @@
-import { EQUIPMENT, type Equipment, type EquipmentPreset } from "@/lib/schemas";
+import { EQUIPMENT } from "@/lib/constants";
+import type { Equipment, EquipmentPreset } from "@/lib/schemas";
 
 export const EQUIPMENT_LABELS: Record<Equipment, string> = {
   barbell: "Barbell",

@@ -2,15 +2,6 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import {
-  CartesianGrid,
-  Line,
-  LineChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
 import type { Exercise, SetLog } from "@/lib/schemas";
 import { exerciseSeries, linearTrend, type ExercisePoint } from "@/lib/stats";
 import { displayWeight } from "@/lib/calc/units";
@@ -18,7 +9,12 @@ import { formatPace } from "@/lib/calc/cardio";
 import { formatDuration, formatDate } from "@/lib/calc/format";
 import { Segmented } from "@/components/ui/inputs";
 import { EmptyState } from "@/components/ui/misc";
-import { AXIS_PROPS, ChartFrame, ChartTooltip } from "./chart-frame";
+import { ChartFrame } from "./chart-frame";
+
+// Recharts loads with the drawing, only when a chart is about to appear.
+const ExercisePlot = React.lazy(() =>
+  import("@/components/charts/plots").then((m) => ({ default: m.ExercisePlot })),
+);
 
 type Metric = "e1rm" | "top" | "volume" | "reps" | "pace" | "duration";
 
@@ -149,97 +145,15 @@ export function ExerciseChart({
           rows: [...data].reverse().map((d) => [fmtDate(d.date), fmt(d.v), d.pr ? "Yes" : ""]),
         }}
       >
-        <ResponsiveContainer width="100%" height="100%">
-          <LineChart
-            accessibilityLayer={false}
-            data={rows}
-            margin={{ top: 8, right: 8, bottom: 0, left: -12 }}
-            onClick={(e) => {
-              const idx =
-                typeof e?.activeTooltipIndex === "number"
-                  ? e.activeTooltipIndex
-                  : Number(e?.activeTooltipIndex);
-              const p = Number.isFinite(idx) ? rows[idx] : undefined;
-              if (p) router.push(`/session?id=${p.sessionId}`);
-            }}
-          >
-            <CartesianGrid stroke="var(--chart-grid)" vertical={false} />
-            <XAxis dataKey="date" tickFormatter={fmtDate} {...AXIS_PROPS} minTickGap={28} />
-            <YAxis
-              {...AXIS_PROPS}
-              width={52}
-              reversed={metric === "pace"}
-              domain={["auto", "auto"]}
-              tickFormatter={(v: number) =>
-                metric === "pace"
-                  ? formatPace(v, distanceUnit)
-                  : metric === "duration"
-                    ? formatDuration(v)
-                    : `${Math.round(v)}`
-              }
-            />
-            <Tooltip
-              cursor={{ stroke: "var(--border-strong)", strokeWidth: 1 }}
-              content={({ active, payload }) => {
-                const p = payload?.[0]?.payload as (typeof rows)[number] | undefined;
-                if (!active || !p) return null;
-                return (
-                  <ChartTooltip
-                    title={fmtDate(p.date)}
-                    rows={[
-                      { label, value: fmt(p.v) },
-                      ...(p.pr ? [{ label: "Personal record", value: "★" }] : []),
-                    ]}
-                  />
-                );
-              }}
-            />
-            {trend ? (
-              <Line
-                dataKey="t"
-                stroke="var(--text-3)"
-                strokeWidth={1.5}
-                strokeDasharray="4 4"
-                dot={false}
-                activeDot={false}
-                isAnimationActive={false}
-              />
-            ) : null}
-            <Line
-              dataKey="v"
-              stroke="var(--chart-line)"
-              strokeWidth={2}
-              dot={(props: {
-                cx?: number;
-                cy?: number;
-                payload?: { pr: boolean };
-                index?: number;
-              }) =>
-                props.payload?.pr && props.cx !== undefined && props.cy !== undefined ? (
-                  <circle
-                    key={props.index}
-                    cx={props.cx}
-                    cy={props.cy}
-                    r={5}
-                    fill="var(--chart-line)"
-                    stroke="var(--surface-1)"
-                    strokeWidth={2}
-                  />
-                ) : (
-                  <g key={props.index} />
-                )
-              }
-              activeDot={{
-                r: 6,
-                stroke: "var(--surface-1)",
-                strokeWidth: 2,
-                fill: "var(--chart-line)",
-                style: { cursor: "pointer" },
-              }}
-              isAnimationActive={false}
-            />
-          </LineChart>
-        </ResponsiveContainer>
+        <ExercisePlot
+          rows={rows}
+          metric={metric}
+          distanceUnit={distanceUnit}
+          label={label}
+          fmt={fmt}
+          hasTrend={!!trend}
+          onOpen={(id) => router.push(`/session?id=${id}`)}
+        />
       </ChartFrame>
       <p className="text-fg-3 mt-2 text-xs">
         Filled dots mark sessions with a personal record. Dashed line shows the trend. Tap a point

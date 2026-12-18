@@ -10,7 +10,7 @@ import {
   weeklyVolume,
   isWorkingSet,
 } from "@/lib/calc/volume";
-import { detectSetPRs, computeRecords, type PRSet } from "@/lib/calc/prs";
+import { detectSetPRs, computeRecords, type PRSet, prLabel } from "@/lib/calc/prs";
 import {
   muscleLoad,
   rpeFactor,
@@ -456,5 +456,13 @@ describe("routine duration", () => {
     // 120 + 3×(45+45+10) + 2×90 + 60
     expect(s).toBe(660);
     expect(estimateRoutineSeconds([{ type: "single", items: [] }])).toBe(120);
+  });
+});
+
+describe("PR labels", () => {
+  it("calls a timed hold's record its longest time, not most reps", () => {
+    expect(prLabel("reps", { reps: 0, durationSec: 69 })).toBe("Longest time");
+    expect(prLabel("reps", { reps: 16 })).toBe("Most reps");
+    expect(prLabel("heaviest", { reps: 5 })).toBe("Heaviest weight");
   });
 });

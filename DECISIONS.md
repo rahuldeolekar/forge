@@ -182,6 +182,18 @@ These are measured with Lighthouse in mobile mode; [PROGRESS.md](PROGRESS.md) ha
   palette and the celebration layers are a separate chunk, loaded once the app is ready.
 - **Heavy screens render in a transition.** Progress renders from `useDeferredValue`, so React can
   split the work and keep input responsive.
+- **Charts mount as they near the screen, one at a time** (`components/ui/when-visible.tsx`).
+  - Recharts measures itself in layout effects, which React can't split, so mounting a dozen
+    charts at once made one long block (about 650 ms on a throttled phone).
+  - Each chart now waits until it's within about 320 px of the viewport, then mounts in its own
+    task, behind a skeleton of the same height, so nothing shifts.
+  - The text summary and table view are always rendered, so screen readers lose nothing.
+- **Recharts is split out.** The drawings live in `components/charts/plots.tsx` and load lazily, so
+  the Progress and Exercise screens don't download or parse Recharts until a chart is about to
+  show. The exercise chart sits in the History tab, so most visits never load it at all.
+- **Plain enumerations live in `lib/constants.ts`**, outside the Zod schemas. Before, the database
+  and defaults imported lists like `EQUIPMENT` from `lib/schemas`, which built every Zod schema at
+  startup on every page.
 - **Date labels reuse cached `Intl.DateTimeFormat` instances.** `toLocaleDateString` builds a new
   formatter on every call, and the six-month calendar alone needed about 180 of them.
 - **Zod runs jitless.** Its eval probe would be blocked by the CSP and shows up as a browser issue,

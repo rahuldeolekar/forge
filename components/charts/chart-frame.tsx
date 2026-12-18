@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Table2, LineChart as LineIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { WhenVisible } from "@/components/ui/when-visible";
 
 /**
  * Wraps a chart with an accessible text summary and a "view as table" toggle,
@@ -78,7 +79,10 @@ export function ChartFrame({
         </div>
       ) : (
         <div aria-hidden style={{ height }}>
-          {children}
+          {/* The text summary above is always present; the drawing mounts as it nears the screen. */}
+          <WhenVisible minHeight={height} className="h-full">
+            {children}
+          </WhenVisible>
         </div>
       )}
     </figure>

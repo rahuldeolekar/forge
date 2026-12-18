@@ -1,20 +1,21 @@
 "use client";
 
 import * as React from "react";
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Line,
-  LineChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
 import { movingAverage } from "@/lib/stats";
-import { AXIS_PROPS, ChartFrame, ChartTooltip } from "./chart-frame";
+import { ChartFrame } from "./chart-frame";
+
 import { formatDate } from "@/lib/calc/format";
+
+// Recharts loads with the drawing, only when a chart is about to appear.
+const WeightPlot = React.lazy(() =>
+  import("@/components/charts/plots").then((m) => ({ default: m.WeightPlot })),
+);
+const WeeklyBarsPlot = React.lazy(() =>
+  import("@/components/charts/plots").then((m) => ({ default: m.WeeklyBarsPlot })),
+);
+const TimeLinePlot = React.lazy(() =>
+  import("@/components/charts/plots").then((m) => ({ default: m.TimeLinePlot })),
+);
 
 const fmtDate = (t: number) => formatDate(t, { day: "numeric", month: "short" });
 
@@ -55,51 +56,7 @@ export function WeightChart({
           rows: [...data].reverse().map((d) => [fmtDate(d.date), d.value, d.ma]),
         }}
       >
-        <ResponsiveContainer width="100%" height="100%">
-          <LineChart
-            accessibilityLayer={false}
-            data={data}
-            margin={{ top: 8, right: 8, bottom: 0, left: -12 }}
-          >
-            <CartesianGrid stroke="var(--chart-grid)" vertical={false} />
-            <XAxis dataKey="date" tickFormatter={fmtDate} {...AXIS_PROPS} minTickGap={28} />
-            <YAxis
-              {...AXIS_PROPS}
-              width={48}
-              domain={["dataMin - 1", "dataMax + 1"]}
-              tickFormatter={(v: number) => `${Math.round(v)}`}
-            />
-            <Tooltip
-              cursor={{ stroke: "var(--border-strong)" }}
-              content={({ active, payload }) => {
-                const p = payload?.[0]?.payload as (typeof data)[number] | undefined;
-                return active && p ? (
-                  <ChartTooltip
-                    title={fmtDate(p.date)}
-                    rows={[
-                      { label: "Weigh-in", value: `${p.value} ${unit}` },
-                      { label: "7-day avg", value: `${p.ma} ${unit}`, colour: "var(--chart-line)" },
-                    ]}
-                  />
-                ) : null;
-              }}
-            />
-            <Line
-              dataKey="value"
-              stroke="transparent"
-              dot={{ r: 2.5, fill: "var(--text-3)", strokeWidth: 0 }}
-              activeDot={{ r: 4 }}
-              isAnimationActive={false}
-            />
-            <Line
-              dataKey="ma"
-              stroke="var(--chart-line)"
-              strokeWidth={2}
-              dot={false}
-              isAnimationActive={false}
-            />
-          </LineChart>
-        </ResponsiveContainer>
+        <WeightPlot data={data} unit={unit} />
       </ChartFrame>
     </div>
   );
@@ -130,36 +87,7 @@ export function WeeklyBars({
         rows: [...data].reverse().map((d) => [d.label, format(d.value)]),
       }}
     >
-      <ResponsiveContainer width="100%" height="100%">
-        <BarChart
-          accessibilityLayer={false}
-          data={data}
-          margin={{ top: 8, right: 4, bottom: 0, left: -18 }}
-          barCategoryGap="25%"
-        >
-          <CartesianGrid vertical={false} stroke="var(--chart-grid)" />
-          <XAxis dataKey="label" {...AXIS_PROPS} interval="preserveStartEnd" minTickGap={18} />
-          <YAxis {...AXIS_PROPS} width={44} allowDecimals={false} />
-          <Tooltip
-            cursor={{ fill: "var(--surface-2)" }}
-            content={({ active, payload }) => {
-              const p = payload?.[0]?.payload as (typeof data)[number] | undefined;
-              return active && p ? (
-                <ChartTooltip
-                  title={`Week of ${p.label}`}
-                  rows={[{ label, value: `${format(p.value)} ${unit}` }]}
-                />
-              ) : null;
-            }}
-          />
-          <Bar
-            dataKey="value"
-            fill="var(--chart-line)"
-            radius={[4, 4, 0, 0]}
-            isAnimationActive={false}
-          />
-        </BarChart>
-      </ResponsiveContainer>
+      <WeeklyBarsPlot data={data} unit={unit} label={label} format={format} />
     </ChartFrame>
   );
 }
@@ -191,39 +119,7 @@ export function TimeLine({
         rows: [...points].reverse().map((p) => [fmtDate(p.date), format(p.value)]),
       }}
     >
-      <ResponsiveContainer width="100%" height="100%">
-        <LineChart
-          accessibilityLayer={false}
-          data={points}
-          margin={{ top: 8, right: 8, bottom: 0, left: -6 }}
-        >
-          <CartesianGrid stroke="var(--chart-grid)" vertical={false} />
-          <XAxis dataKey="date" tickFormatter={fmtDate} {...AXIS_PROPS} minTickGap={28} />
-          <YAxis
-            {...AXIS_PROPS}
-            width={56}
-            reversed={lowerIsBetter}
-            domain={["auto", "auto"]}
-            tickFormatter={format}
-          />
-          <Tooltip
-            cursor={{ stroke: "var(--border-strong)" }}
-            content={({ active, payload }) => {
-              const p = payload?.[0]?.payload as { date: number; value: number } | undefined;
-              return active && p ? (
-                <ChartTooltip title={fmtDate(p.date)} rows={[{ label, value: format(p.value) }]} />
-              ) : null;
-            }}
-          />
-          <Line
-            dataKey="value"
-            stroke="var(--chart-line)"
-            strokeWidth={2}
-            dot={{ r: 3.5, fill: "var(--chart-line)", stroke: "var(--surface-1)", strokeWidth: 2 }}
-            isAnimationActive={false}
-          />
-        </LineChart>
-      </ResponsiveContainer>
+      <TimeLinePlot points={points} label={label} format={format} lowerIsBetter={lowerIsBetter} />
     </ChartFrame>
   );
 }

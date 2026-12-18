@@ -40,7 +40,14 @@ export function TrainingCalendar({ cols }: { cols: CalendarCell[][] }) {
   return (
     <div>
       <p className="sr-only">{`${active} training days in the last ${cols.length} weeks.`}</p>
-      <div ref={scroller} className="overflow-x-auto pb-1">
+      {/* Scrolls sideways on narrow screens, so it must be reachable by keyboard too. */}
+      <div
+        ref={scroller}
+        tabIndex={0}
+        role="region"
+        aria-label="Training calendar, scrolls sideways"
+        className="overflow-x-auto rounded-md pb-1"
+      >
         <div
           className="grid min-w-[440px] gap-[3px]"
           style={{ gridTemplateColumns: `repeat(${cols.length}, minmax(12px, 1fr))` }}

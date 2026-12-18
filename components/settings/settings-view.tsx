@@ -25,14 +25,8 @@ import { DISCLAIMER, GOAL_LABELS } from "@/lib/onboarding";
 import { estimatedMaxHr } from "@/lib/calc/cardio";
 import { displayWeight, toKg } from "@/lib/calc/units";
 import { EQUIPMENT_LABELS, EQUIPMENT_PRESETS } from "@/data/equipment";
-import {
-  ACCENTS,
-  EQUIPMENT,
-  GOALS,
-  type Accent,
-  type EquipmentPreset,
-  type Settings,
-} from "@/lib/schemas";
+import { ACCENTS, EQUIPMENT, GOALS } from "@/lib/constants";
+import type { Accent, EquipmentPreset, Settings } from "@/lib/schemas";
 import { CardHeader } from "@/components/ui/card";
 import { Chip, Field, Input, NativeSelect, Segmented, SwitchRow } from "@/components/ui/inputs";
 import { PageHeader } from "@/components/ui/misc";

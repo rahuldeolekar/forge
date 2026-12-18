@@ -141,3 +141,9 @@ export const PR_LABELS: Record<PRType, string> = {
   reps: "Most reps",
   fastest: "Fastest pace",
 };
+
+/** Label for a record a particular set earned. A timed hold's "reps" record is its longest time. */
+export function prLabel(type: PRType, set?: { reps: number; durationSec?: number }): string {
+  if (type === "reps" && set?.durationSec && !set.reps) return "Longest time";
+  return PR_LABELS[type];
+}

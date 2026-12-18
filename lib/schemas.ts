@@ -1,5 +1,32 @@
 import { z } from "zod";
 
+import {
+  MUSCLE_IDS,
+  CATEGORIES,
+  EQUIPMENT,
+  MOVEMENT_PATTERNS,
+  TRACKING_TYPES,
+  SET_TYPES,
+  PR_TYPES,
+  GOALS,
+  EXPERIENCE,
+  EQUIPMENT_PRESETS,
+  ACCENTS,
+} from "./constants";
+export {
+  MUSCLE_IDS,
+  CATEGORIES,
+  EQUIPMENT,
+  MOVEMENT_PATTERNS,
+  TRACKING_TYPES,
+  SET_TYPES,
+  PR_TYPES,
+  GOALS,
+  EXPERIENCE,
+  EQUIPMENT_PRESETS,
+  ACCENTS,
+} from "./constants";
+
 // Never let Zod probe for eval (`new Function`): the Content Security Policy forbids it, and the
 // probe alone shows up as a CSP issue in the browser. Jitless parsing is fast enough for our sizes.
 z.config({ jitless: true });
@@ -8,134 +35,36 @@ z.config({ jitless: true });
 /* Enumerations                                                        */
 /* ------------------------------------------------------------------ */
 
-export const MUSCLE_IDS = [
-  "neck",
-  "traps",
-  "front-delts",
-  "side-delts",
-  "rear-delts",
-  "upper-chest",
-  "mid-chest",
-  "biceps",
-  "triceps",
-  "forearms",
-  "upper-abs",
-  "lower-abs",
-  "obliques",
-  "serratus",
-  "lats",
-  "mid-back",
-  "lower-back",
-  "glutes",
-  "hip-flexors",
-  "adductors",
-  "abductors",
-  "quads",
-  "hamstrings",
-  "calves",
-  "tibialis",
-] as const;
 export const muscleIdSchema = z.enum(MUSCLE_IDS);
 export type MuscleId = z.infer<typeof muscleIdSchema>;
 
-export const CATEGORIES = [
-  "strength",
-  "cardio",
-  "hiit",
-  "hyrox",
-  "mobility",
-  "core",
-  "plyometric",
-] as const;
 export const categorySchema = z.enum(CATEGORIES);
 export type Category = z.infer<typeof categorySchema>;
 
-export const EQUIPMENT = [
-  "barbell",
-  "dumbbell",
-  "kettlebell",
-  "cable",
-  "machine",
-  "smith-machine",
-  "bodyweight",
-  "band",
-  "bench",
-  "pull-up-bar",
-  "dip-station",
-  "ez-bar",
-  "trap-bar",
-  "landmine",
-  "sled",
-  "sandbag",
-  "wall-ball",
-  "medicine-ball",
-  "rower",
-  "ski-erg",
-  "bike",
-  "assault-bike",
-  "treadmill",
-  "stair-climber",
-  "box",
-  "battle-ropes",
-  "ab-wheel",
-  "jump-rope",
-  "plate",
-  "pool",
-  "foam-roller",
-] as const;
 export const equipmentSchema = z.enum(EQUIPMENT);
 export type Equipment = z.infer<typeof equipmentSchema>;
 
-export const MOVEMENT_PATTERNS = [
-  "push",
-  "pull",
-  "squat",
-  "hinge",
-  "lunge",
-  "carry",
-  "rotate",
-  "gait",
-] as const;
 export const movementPatternSchema = z.enum(MOVEMENT_PATTERNS);
 export type MovementPattern = z.infer<typeof movementPatternSchema>;
 
-export const TRACKING_TYPES = [
-  "weight_reps",
-  "reps",
-  "time",
-  "distance_time",
-  "distance_weight",
-  "calories",
-] as const;
 export const trackingTypeSchema = z.enum(TRACKING_TYPES);
 export type TrackingType = z.infer<typeof trackingTypeSchema>;
 
-export const SET_TYPES = ["warmup", "working", "drop", "failure", "amrap"] as const;
 export const setTypeSchema = z.enum(SET_TYPES);
 export type SetType = z.infer<typeof setTypeSchema>;
 
-export const PR_TYPES = ["heaviest", "e1rm", "volume", "reps", "fastest"] as const;
 export const prTypeSchema = z.enum(PR_TYPES);
 export type PRType = z.infer<typeof prTypeSchema>;
 
-export const GOALS = ["muscle", "fat-loss", "endurance", "hyrox", "general"] as const;
 export const goalSchema = z.enum(GOALS);
 export type Goal = z.infer<typeof goalSchema>;
 
-export const EXPERIENCE = ["beginner", "intermediate", "advanced"] as const;
 export const experienceSchema = z.enum(EXPERIENCE);
 export type Experience = z.infer<typeof experienceSchema>;
 
-export const EQUIPMENT_PRESETS = [
-  "commercial-gym",
-  "home-dumbbells",
-  "bodyweight-only",
-  "custom",
-] as const;
 export const equipmentPresetSchema = z.enum(EQUIPMENT_PRESETS);
 export type EquipmentPreset = z.infer<typeof equipmentPresetSchema>;
 
-export const ACCENTS = ["volt", "mint", "ember", "iris"] as const;
 export const accentSchema = z.enum(ACCENTS);
 export type Accent = z.infer<typeof accentSchema>;
 

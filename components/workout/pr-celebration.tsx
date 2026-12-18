@@ -5,7 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Trophy } from "lucide-react";
 import { useWorkout } from "@/lib/stores/workout";
 import { useExercises, useSettings } from "@/lib/hooks/data";
-import { PR_LABELS } from "@/lib/calc/prs";
+import { prLabel } from "@/lib/calc/prs";
 import { haptic, HAPTIC, playSound } from "@/lib/feedback";
 import { liveSetText } from "./set-editor";
 
@@ -80,7 +80,9 @@ export function PRCelebration() {
             <p className="font-display tabular text-accent-ink mt-3 text-2xl font-bold">
               {liveSetText(c.set, e, settings.units)}
             </p>
-            <p className="text-fg-2 mt-2 text-sm">{c.prs.map((p) => PR_LABELS[p]).join(" · ")}</p>
+            <p className="text-fg-2 mt-2 text-sm">
+              {c.prs.map((p) => prLabel(p, c.set)).join(" · ")}
+            </p>
           </motion.div>
         </motion.div>
       ) : null}

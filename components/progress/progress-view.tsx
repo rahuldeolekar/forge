@@ -23,7 +23,7 @@ import { weeklyStreak } from "@/lib/calc/streaks";
 import { compactNumber, formatDuration, isoDate, relativeDays } from "@/lib/calc/format";
 import { displayWeight, formatWeight, kmToMi } from "@/lib/calc/units";
 import { formatPace } from "@/lib/calc/cardio";
-import { PR_LABELS } from "@/lib/calc/prs";
+import { prLabel } from "@/lib/calc/prs";
 import { MUSCLES } from "@/data/muscles";
 import { Segmented, NativeSelect } from "@/components/ui/inputs";
 import {
@@ -362,7 +362,7 @@ export function ProgressView() {
             </Tile>
           </section>
 
-          <div className="grid gap-4 lg:grid-cols-3">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-3">
             {/* Muscle distribution */}
             <section className="card p-5" aria-labelledby="dist-title">
               <div className="flex items-center justify-between">
@@ -489,7 +489,7 @@ export function ProgressView() {
             </section>
           ) : null}
 
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2">
             <section className="card p-5" aria-labelledby="groups-title">
               <div className="mb-3 flex items-baseline justify-between gap-2 pr-10">
                 <h2
@@ -518,7 +518,7 @@ export function ProgressView() {
             </section>
           </div>
 
-          <div className="grid gap-4 lg:grid-cols-3">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-3">
             <section className="card p-5" aria-labelledby="bw-title">
               <div className="mb-3 flex items-center justify-between">
                 <h2
@@ -670,7 +670,7 @@ export function ProgressView() {
                           {map[p.exerciseId]?.name ?? "Exercise"}
                         </span>
                         <span className="text-fg-2 text-sm">
-                          {p.prs.map((t) => PR_LABELS[t]).join(" · ")} ·{" "}
+                          {p.prs.map((t) => prLabel(t, p)).join(" · ")} ·{" "}
                           {relativeDays(p.completedAt, now)}
                         </span>
                       </span>

@@ -3,7 +3,8 @@
 import * as React from "react";
 import Link from "next/link";
 import { LayoutGrid, List, Plus, Search, SlidersHorizontal, X } from "lucide-react";
-import { CATEGORIES, EQUIPMENT, MOVEMENT_PATTERNS, type Exercise } from "@/lib/schemas";
+import { CATEGORIES, EQUIPMENT, MOVEMENT_PATTERNS } from "@/lib/constants";
+import type { Exercise } from "@/lib/schemas";
 import { MUSCLES } from "@/data/muscles";
 import { EQUIPMENT_LABELS } from "@/data/equipment";
 import {

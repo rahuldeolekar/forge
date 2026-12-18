@@ -13,7 +13,7 @@ import { sessionTotals } from "@/lib/workout/engine";
 import { ACHIEVEMENT_BY_KEY } from "@/lib/achievements";
 import { formatDuration, formatDate } from "@/lib/calc/format";
 import { formatWeight } from "@/lib/calc/units";
-import { PR_LABELS } from "@/lib/calc/prs";
+import { prLabel } from "@/lib/calc/prs";
 import { formatPace } from "@/lib/calc/cardio";
 import type { MuscleId } from "@/lib/schemas";
 import { MuscleMini } from "@/components/body-map/body-map";
@@ -241,7 +241,7 @@ export function SessionView({ mode }: { mode: "summary" | "detail" }) {
                   <div className="min-w-0">
                     <p className="text-fg truncate font-semibold">{e.name}</p>
                     <p className="text-fg-2 text-sm">
-                      {p.types.map((x) => PR_LABELS[x]).join(" · ")}
+                      {p.types.map((x) => prLabel(x, p.set)).join(" · ")}
                     </p>
                   </div>
                   <p className="font-display tabular text-accent-ink shrink-0 text-xl font-bold">
