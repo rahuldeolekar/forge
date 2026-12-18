@@ -9,7 +9,10 @@ const ids = new Set(exercises.map((e) => e.id));
 describe("program templates", () => {
   it("only reference real exercises", () => {
     for (const p of PROGRAM_TEMPLATES)
-      for (const r of p.routines) for (const b of r.blocks) for (const it of b.items) expect(ids.has(it.exerciseId), `${r.key}: ${it.exerciseId}`).toBe(true);
+      for (const r of p.routines)
+        for (const b of r.blocks)
+          for (const it of b.items)
+            expect(ids.has(it.exerciseId), `${r.key}: ${it.exerciseId}`).toBe(true);
   });
   it("schedule only references routines in the template", () => {
     for (const p of PROGRAM_TEMPLATES) {
@@ -19,7 +22,8 @@ describe("program templates", () => {
   });
   it("includes the required templates", () => {
     const keys = PROGRAM_TEMPLATES.map((p) => p.key);
-    for (const k of ["starter", "ppl", "upper-lower", "full-body", "hyrox-12", "5k"]) expect(keys).toContain(k);
+    for (const k of ["starter", "ppl", "upper-lower", "full-body", "hyrox-12", "5k"])
+      expect(keys).toContain(k);
   });
   it("deloads every 4th week", () => {
     const t = PROGRAM_TEMPLATES.find((p) => p.key === "hyrox-12")!;
@@ -39,8 +43,17 @@ describe("program scheduling", () => {
   ];
   const start = new Date(2026, 0, 5).getTime(); // Monday
   const program: Program = {
-    id: "p", createdAt: 0, updatedAt: 0, name: "P", description: "", active: true, startedAt: start,
-    weeks: [{ index: 0, deload: false, days: [{ day: 0, routineId: "a" }] }, { index: 1, deload: true, days: [{ day: 0, routineId: "a" }] }],
+    id: "p",
+    createdAt: 0,
+    updatedAt: 0,
+    name: "P",
+    description: "",
+    active: true,
+    startedAt: start,
+    weeks: [
+      { index: 0, deload: false, days: [{ day: 0, routineId: "a" }] },
+      { index: 1, deload: true, days: [{ day: 0, routineId: "a" }] },
+    ],
   };
   it("finds the current week", () => {
     expect(currentProgramWeek(program, start + 86_400_000).index).toBe(0);
@@ -54,9 +67,19 @@ describe("program scheduling", () => {
     expect(routinesForDay(routines, [], 1, start)).toEqual([]);
   });
   it("deload removes a set and 10%", () => {
-    const d = applyDeload({ id: "x", exerciseId: "e", sets: 4, repMin: 5, repMax: 5, restSec: 60, targetWeightKg: 100 });
+    const d = applyDeload({
+      id: "x",
+      exerciseId: "e",
+      sets: 4,
+      repMin: 5,
+      repMax: 5,
+      restSec: 60,
+      targetWeightKg: 100,
+    });
     expect(d.sets).toBe(3);
     expect(d.targetWeightKg).toBe(90);
-    expect(applyDeload({ id: "x", exerciseId: "e", sets: 1, repMin: 5, repMax: 5, restSec: 60 }).sets).toBe(1);
+    expect(
+      applyDeload({ id: "x", exerciseId: "e", sets: 1, repMin: 5, repMax: 5, restSec: 60 }).sets,
+    ).toBe(1);
   });
 });

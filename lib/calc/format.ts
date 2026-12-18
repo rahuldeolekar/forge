@@ -3,7 +3,8 @@ export function formatDuration(totalSec: number, opts: { forceHours?: boolean } 
   const h = Math.floor(s / 3600);
   const m = Math.floor((s % 3600) / 60);
   const sec = s % 60;
-  if (h > 0 || opts.forceHours) return `${h}:${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
+  if (h > 0 || opts.forceHours)
+    return `${h}:${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
   return `${m}:${String(sec).padStart(2, "0")}`;
 }
 
@@ -41,7 +42,15 @@ export function relativeDays(ts: number, now: number = Date.now()): string {
   return `${Math.round(days / 30)} months ago`;
 }
 
-export const DAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+export const DAY_NAMES = [
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+  "Sunday",
+];
 export const DAY_SHORT = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 /** Day index with Monday = 0 … Sunday = 6. */
@@ -59,4 +68,20 @@ export function greeting(hour: number = new Date().getHours()): string {
   if (hour < 12) return "Good morning";
   if (hour < 18) return "Good afternoon";
   return "Good evening";
+}
+
+const dateFormatters = new Map<string, Intl.DateTimeFormat>();
+
+/**
+ * `toLocaleDateString` builds a new Intl formatter on every call, which adds up fast in charts and
+ * calendars (hundreds of labels). This reuses one formatter per option set.
+ */
+export function formatDate(t: number | Date, opts: Intl.DateTimeFormatOptions): string {
+  const key = JSON.stringify(opts);
+  let f = dateFormatters.get(key);
+  if (!f) {
+    f = new Intl.DateTimeFormat(undefined, opts);
+    dateFormatters.set(key, f);
+  }
+  return f.format(t);
 }

@@ -1,6 +1,17 @@
 import { repos } from "@/lib/db/repos";
 import { uid } from "@/lib/id";
-import type { Exercise, LiveExercise, LiveSet, PRType, Readiness, Routine, RoutineItem, Session, SetLog, Settings } from "@/lib/schemas";
+import type {
+  Exercise,
+  LiveExercise,
+  LiveSet,
+  PRType,
+  Readiness,
+  Routine,
+  RoutineItem,
+  Session,
+  SetLog,
+  Settings,
+} from "@/lib/schemas";
 import { applyDeload, isDeloadWeek } from "@/lib/programs";
 import { detectSetPRs, type PRSet } from "@/lib/calc/prs";
 import { suggestProgression, type ProgressionSuggestion } from "@/lib/calc/progression";
@@ -9,10 +20,14 @@ import { LOWER_MUSCLES } from "@/data/muscles";
 import { evaluateAchievements, type AchievementDef } from "@/lib/achievements";
 
 /** Weight-bearing tracking types. */
-export const usesWeight = (e: Pick<Exercise, "trackingType">) => e.trackingType === "weight_reps" || e.trackingType === "distance_weight";
-export const usesReps = (e: Pick<Exercise, "trackingType">) => e.trackingType === "weight_reps" || e.trackingType === "reps";
-export const usesTime = (e: Pick<Exercise, "trackingType">) => e.trackingType === "time" || e.trackingType === "distance_time";
-export const usesDistance = (e: Pick<Exercise, "trackingType">) => e.trackingType === "distance_time" || e.trackingType === "distance_weight";
+export const usesWeight = (e: Pick<Exercise, "trackingType">) =>
+  e.trackingType === "weight_reps" || e.trackingType === "distance_weight";
+export const usesReps = (e: Pick<Exercise, "trackingType">) =>
+  e.trackingType === "weight_reps" || e.trackingType === "reps";
+export const usesTime = (e: Pick<Exercise, "trackingType">) =>
+  e.trackingType === "time" || e.trackingType === "distance_time";
+export const usesDistance = (e: Pick<Exercise, "trackingType">) =>
+  e.trackingType === "distance_time" || e.trackingType === "distance_weight";
 
 export function bodyRegion(e: Pick<Exercise, "primaryMuscles">): "upper" | "lower" {
   return e.primaryMuscles.some((m) => LOWER_MUSCLES.includes(m)) ? "lower" : "upper";
@@ -20,14 +35,26 @@ export function bodyRegion(e: Pick<Exercise, "primaryMuscles">): "upper" | "lowe
 
 export function toPRSet(s: SetLog): PRSet {
   return {
-    id: s.id, sessionId: s.sessionId, exerciseId: s.exerciseId, weight: s.weight, reps: s.reps, setType: s.setType,
-    durationSec: s.durationSec, distanceM: s.distanceM, completedAt: s.completedAt,
+    id: s.id,
+    sessionId: s.sessionId,
+    exerciseId: s.exerciseId,
+    weight: s.weight,
+    reps: s.reps,
+    setType: s.setType,
+    durationSec: s.durationSec,
+    distanceM: s.distanceM,
+    completedAt: s.completedAt,
   };
 }
 
 /** Previous sessions' sets for an exercise, newest session first. */
-export async function exerciseHistory(exerciseId: string, excludeSessionId?: string): Promise<SetLog[][]> {
-  const logs = (await repos.setLogs.forExercise(exerciseId)).filter((l) => l.sessionId !== excludeSessionId);
+export async function exerciseHistory(
+  exerciseId: string,
+  excludeSessionId?: string,
+): Promise<SetLog[][]> {
+  const logs = (await repos.setLogs.forExercise(exerciseId)).filter(
+    (l) => l.sessionId !== excludeSessionId,
+  );
   const bySession = new Map<string, SetLog[]>();
   for (const l of logs) bySession.set(l.sessionId, [...(bySession.get(l.sessionId) ?? []), l]);
   return [...bySession.values()]
@@ -41,10 +68,19 @@ export interface ExerciseContext {
   suggestion: ProgressionSuggestion | null;
 }
 
-export async function exerciseContext(e: Exercise, repMin: number, repMax: number, excludeSessionId?: string, incrementKg?: number): Promise<ExerciseContext> {
+export async function exerciseContext(
+  e: Exercise,
+  repMin: number,
+  repMax: number,
+  excludeSessionId?: string,
+  incrementKg?: number,
+): Promise<ExerciseContext> {
   const history = await exerciseHistory(e.id, excludeSessionId);
   const last = history[0];
-  const suggestion = usesWeight(e) && repMax > 0 ? suggestProgression(history.slice(0, 3), repMin, repMax, bodyRegion(e), incrementKg) : null;
+  const suggestion =
+    usesWeight(e) && repMax > 0
+      ? suggestProgression(history.slice(0, 3), repMin, repMax, bodyRegion(e), incrementKg)
+      : null;
   return { history, last, suggestion };
 }
 
@@ -56,7 +92,8 @@ function defaultItem(e: Exercise, settings: Settings, first: boolean): RoutineIt
     sets: 3,
     repMin: reps ? (e.mechanic === "compound" ? 6 : 10) : 0,
     repMax: reps ? (e.mechanic === "compound" ? 10 : 15) : 0,
-    restSec: first || e.mechanic === "compound" ? settings.restCompoundSec : settings.restIsolationSec,
+    restSec:
+      first || e.mechanic === "compound" ? settings.restCompoundSec : settings.restIsolationSec,
     durationSec: e.trackingType === "time" ? 45 : undefined,
     distanceM: usesDistance(e) ? (e.trackingType === "distance_weight" ? 50 : 400) : undefined,
     perSide: e.perSide,
@@ -77,8 +114,14 @@ export async function buildLiveExercise(
       id: uid(),
       setType: "working",
       weightKg: usesWeight(e) ? (item.targetWeightKg ?? prev?.weight ?? 0) : 0,
-      reps: usesReps(e) ? (prev?.reps && prev.reps >= item.repMin ? Math.min(prev.reps, item.repMax || prev.reps) : item.repMax || item.repMin || prev?.reps || 0) : 0,
-      durationSec: usesTime(e) ? (item.durationSec ?? prev?.durationSec ?? (e.trackingType === "time" ? 45 : 0)) : undefined,
+      reps: usesReps(e)
+        ? prev?.reps && prev.reps >= item.repMin
+          ? Math.min(prev.reps, item.repMax || prev.reps)
+          : item.repMax || item.repMin || prev?.reps || 0
+        : 0,
+      durationSec: usesTime(e)
+        ? (item.durationSec ?? prev?.durationSec ?? (e.trackingType === "time" ? 45 : 0))
+        : undefined,
       distanceM: usesDistance(e) ? (item.distanceM ?? prev?.distanceM ?? 0) : undefined,
       done: false,
     };
@@ -125,7 +168,8 @@ export async function startWorkout(opts: StartOptions = {}): Promise<Session> {
         const item = deload ? applyDeload(raw) : raw;
         const le = await buildLiveExercise(e, item, { id: b.id, type: b.type });
         if (b.type !== "single" && b.rounds && b.rounds > le.sets.length) {
-          while (le.sets.length < b.rounds) le.sets.push({ ...le.sets[le.sets.length - 1], id: uid() });
+          while (le.sets.length < b.rounds)
+            le.sets.push({ ...le.sets[le.sets.length - 1], id: uid() });
         }
         live.push(le);
       }
@@ -135,7 +179,12 @@ export async function startWorkout(opts: StartOptions = {}): Promise<Session> {
     for (const [i, id] of opts.exerciseIds.entries()) {
       const e = exs.find((x) => x.id === id);
       if (!e) continue;
-      live.push(await buildLiveExercise(e, defaultItem(e, settings, i === 0), { id: uid(), type: "single" }));
+      live.push(
+        await buildLiveExercise(e, defaultItem(e, settings, i === 0), {
+          id: uid(),
+          type: "single",
+        }),
+      );
     }
   }
   const now = Date.now();
@@ -151,7 +200,10 @@ export async function startWorkout(opts: StartOptions = {}): Promise<Session> {
   });
 }
 
-export async function addExerciseToLive(session: Session, exerciseId: string): Promise<LiveExercise | undefined> {
+export async function addExerciseToLive(
+  session: Session,
+  exerciseId: string,
+): Promise<LiveExercise | undefined> {
   const e = await repos.exercises.get(exerciseId);
   if (!e) return undefined;
   const settings = await repos.settings.get();
@@ -169,14 +221,39 @@ export function livePRs(
   const prior: PRSet[] = history.flat().map(toPRSet);
   for (const s of earlierThisSession) {
     if (!s.done) continue;
-    prior.push({ id: s.id, sessionId, exerciseId, weight: s.weightKg, reps: s.reps, setType: s.setType, durationSec: s.durationSec, distanceM: s.distanceM, completedAt: s.completedAt ?? 0 });
+    prior.push({
+      id: s.id,
+      sessionId,
+      exerciseId,
+      weight: s.weightKg,
+      reps: s.reps,
+      setType: s.setType,
+      durationSec: s.durationSec,
+      distanceM: s.distanceM,
+      completedAt: s.completedAt ?? 0,
+    });
   }
   const sessionVolumeSoFar = [...earlierThisSession.filter((s) => s.done), set]
     .filter((s) => s.setType !== "warmup")
     .reduce((a, s) => a + s.weightKg * s.reps, 0);
-  const bestPriorSessionVolume = Math.max(0, ...history.map((sets) => sets.filter((s) => s.setType !== "warmup").reduce((a, s) => a + s.weight * s.reps, 0)));
+  const bestPriorSessionVolume = Math.max(
+    0,
+    ...history.map((sets) =>
+      sets.filter((s) => s.setType !== "warmup").reduce((a, s) => a + s.weight * s.reps, 0),
+    ),
+  );
   return detectSetPRs(
-    { id: set.id, sessionId, exerciseId, weight: set.weightKg, reps: set.reps, setType: set.setType, durationSec: set.durationSec, distanceM: set.distanceM, completedAt: Date.now() },
+    {
+      id: set.id,
+      sessionId,
+      exerciseId,
+      weight: set.weightKg,
+      reps: set.reps,
+      setType: set.setType,
+      durationSec: set.durationSec,
+      distanceM: set.distanceM,
+      completedAt: Date.now(),
+    },
     prior,
     { sessionVolumeSoFar, bestPriorSessionVolume },
   );
@@ -220,9 +297,25 @@ export async function finishWorkout(
       s.setLogId = id;
       const completedAt = s.completedAt ?? now;
       logs.push({
-        id, createdAt: completedAt, updatedAt: now, sessionId: session.id, exerciseId: le.exerciseId, order, setIndex,
-        setType: s.setType, weight: s.weightKg, unit: settings.units, reps: s.reps, rpe: s.rpe, durationSec: s.durationSec,
-        distanceM: s.distanceM, calories: s.calories, heartRateAvg: s.heartRateAvg, note: s.note, completedAt, prs,
+        id,
+        createdAt: completedAt,
+        updatedAt: now,
+        sessionId: session.id,
+        exerciseId: le.exerciseId,
+        order,
+        setIndex,
+        setType: s.setType,
+        weight: s.weightKg,
+        unit: settings.units,
+        reps: s.reps,
+        rpe: s.rpe,
+        durationSec: s.durationSec,
+        distanceM: s.distanceM,
+        calories: s.calories,
+        heartRateAvg: s.heartRateAvg,
+        note: s.note,
+        completedAt,
+        prs,
       });
       earlier.push(s);
     }

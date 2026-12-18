@@ -4,12 +4,32 @@ import { createSerwistRoute } from "@serwist/turbopack";
 const revision = process.env.VERCEL_GIT_COMMIT_SHA ?? `${Date.now()}`;
 
 const PRECACHE_ROUTES = [
-  "/", "/~offline", "/explore", "/train", "/progress", "/coach", "/workout", "/cardio", "/timer", "/timer/run",
-  "/hyrox", "/hyrox/race", "/profile", "/settings", "/onboarding", "/exercise", "/routine", "/session", "/summary", "/body",
+  "/",
+  "/~offline",
+  "/explore",
+  "/train",
+  "/progress",
+  "/coach",
+  "/workout",
+  "/cardio",
+  "/timer",
+  "/timer/run",
+  "/hyrox",
+  "/hyrox/race",
+  "/profile",
+  "/settings",
+  "/onboarding",
+  "/exercise",
+  "/routine",
+  "/session",
+  "/summary",
+  "/body",
 ];
 
-export const { dynamic, dynamicParams, revalidate, generateStaticParams, GET } = createSerwistRoute({
-  additionalPrecacheEntries: PRECACHE_ROUTES.map((url) => ({ url, revision })),
-  swSrc: "app/sw.ts",
-  useNativeEsbuild: true,
-});
+export const { dynamic, dynamicParams, revalidate, generateStaticParams, GET } = createSerwistRoute(
+  {
+    additionalPrecacheEntries: PRECACHE_ROUTES.map((url) => ({ url, revision })),
+    swSrc: "app/sw.ts",
+    useNativeEsbuild: true,
+  },
+);

@@ -23,7 +23,9 @@ export function useStartWorkout() {
         for (const id of opts.exerciseIds) await useWorkout.getState().addExercise(id);
         toast("Added to your current workout");
       } else {
-        toast("You already have a workout running", { description: "Finish or discard it to start another." });
+        toast("You already have a workout running", {
+          description: "Finish or discard it to start another.",
+        });
       }
       router.push("/workout");
       return;

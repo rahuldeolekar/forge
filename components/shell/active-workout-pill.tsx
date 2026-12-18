@@ -20,7 +20,13 @@ function useElapsed(start?: number) {
 }
 
 /** "Push Day · 23:14" — appears whenever a workout is in progress. */
-export function ActiveWorkoutPill({ variant, collapsed }: { variant: "floating" | "sidebar"; collapsed?: boolean }) {
+export function ActiveWorkoutPill({
+  variant,
+  collapsed,
+}: {
+  variant: "floating" | "sidebar";
+  collapsed?: boolean;
+}) {
   const session = useActiveSession();
   const path = usePathname();
   const elapsed = useElapsed(session?.startedAt);
@@ -38,7 +44,7 @@ export function ActiveWorkoutPill({ variant, collapsed }: { variant: "floating" 
           <Link
             href="/workout"
             className={cn(
-              "flex items-center gap-2.5 rounded-full bg-accent font-semibold text-accent-fg accent-glow",
+              "bg-accent text-accent-fg accent-glow flex items-center gap-2.5 rounded-full font-semibold",
               variant === "floating" ? "h-12 px-5 text-[15px]" : "h-12 justify-center px-4 text-sm",
               collapsed && "px-0",
             )}

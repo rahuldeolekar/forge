@@ -1,5 +1,9 @@
 /** Pace in seconds per km (or per mile when unit = "mi"). */
-export function pacePerUnit(distanceM: number, durationSec: number, unit: "km" | "mi" = "km"): number | null {
+export function pacePerUnit(
+  distanceM: number,
+  durationSec: number,
+  unit: "km" | "mi" = "km",
+): number | null {
   if (distanceM <= 0 || durationSec <= 0) return null;
   const units = unit === "km" ? distanceM / 1000 : distanceM / 1609.344;
   return durationSec / units;

@@ -4,15 +4,30 @@ import { DEFAULT_SETTINGS } from "./defaults";
 import { uid } from "@/lib/id";
 import { computeRecords, type PRSet } from "@/lib/calc/prs";
 import type {
-  Achievement, BaseRecord, BodyMetric, ChatMessage, ChatThread, Exercise, FavouriteList, HyroxSimulation,
-  PersonalRecord, Program, Routine, Session, SetLog, Settings,
+  Achievement,
+  BaseRecord,
+  BodyMetric,
+  ChatMessage,
+  ChatThread,
+  Exercise,
+  FavouriteList,
+  HyroxSimulation,
+  PersonalRecord,
+  Program,
+  Routine,
+  Session,
+  SetLog,
+  Settings,
 } from "@/lib/schemas";
 
 /* ------------------------------------------------------------------ */
 /* Generic repository interface                                        */
 /* ------------------------------------------------------------------ */
 
-export type NewRecord<T extends BaseRecord> = Omit<T, "id" | "createdAt" | "updatedAt" | "deletedAt"> & { id?: string };
+export type NewRecord<T extends BaseRecord> = Omit<
+  T,
+  "id" | "createdAt" | "updatedAt" | "deletedAt"
+> & { id?: string };
 
 export interface Repo<T extends BaseRecord> {
   /** All live (non-deleted) records. */
@@ -33,7 +48,10 @@ export function live<T extends BaseRecord>(records: T[]): T[] {
   return records.filter((r) => !r.deletedAt);
 }
 
-function createRepo<T extends BaseRecord>(table: TableGetter<T>, db: () => ForgeDB = getDb): Repo<T> {
+function createRepo<T extends BaseRecord>(
+  table: TableGetter<T>,
+  db: () => ForgeDB = getDb,
+): Repo<T> {
   return {
     async all() {
       return live(await table(db()).toArray());
@@ -119,7 +137,11 @@ export function createRepos(db: () => ForgeDB = getDb) {
   const exercises: ExerciseRepo = {
     ...createRepo<Exercise>((d) => d.exercises, db),
     async custom() {
-      return live(await db().exercises.filter((e) => e.isCustom).toArray());
+      return live(
+        await db()
+          .exercises.filter((e) => e.isCustom)
+          .toArray(),
+      );
     },
     async byIds(ids) {
       return live((await db().exercises.bulkGet(ids)).filter((e): e is Exercise => !!e));
@@ -129,12 +151,14 @@ export function createRepos(db: () => ForgeDB = getDb) {
   const sessions: SessionRepo = {
     ...createRepo<Session>((d) => d.sessions, db),
     async active() {
-      return live(await db().sessions.where("status").equals("active").toArray()).sort((a, b) => b.startedAt - a.startedAt)[0];
+      return live(await db().sessions.where("status").equals("active").toArray()).sort(
+        (a, b) => b.startedAt - a.startedAt,
+      )[0];
     },
     async completed(from = 0, to = Number.MAX_SAFE_INTEGER) {
-      return live(await db().sessions.where("startedAt").between(from, to, true, true).toArray()).filter(
-        (s) => s.status === "completed",
-      );
+      return live(
+        await db().sessions.where("startedAt").between(from, to, true, true).toArray(),
+      ).filter((s) => s.status === "completed");
     },
   };
 
@@ -147,7 +171,10 @@ export function createRepos(db: () => ForgeDB = getDb) {
     },
     async forExercise(exerciseId) {
       return live(
-        await db().setLogs.where("[exerciseId+completedAt]").between([exerciseId, 0], [exerciseId, Number.MAX_SAFE_INTEGER]).toArray(),
+        await db()
+          .setLogs.where("[exerciseId+completedAt]")
+          .between([exerciseId, 0], [exerciseId, Number.MAX_SAFE_INTEGER])
+          .toArray(),
       );
     },
     async inRange(from, to = Number.MAX_SAFE_INTEGER) {
@@ -176,12 +203,21 @@ export function createRepos(db: () => ForgeDB = getDb) {
       const sets = await setLogs.forExercise(exerciseId);
       const sessionIds = [...new Set(sets.map((s) => s.sessionId))];
       const sess = await db().sessions.bulkGet(sessionIds);
-      const completed = new Set(sess.filter((s) => s && s.status !== "discarded" && !s.deletedAt).map((s) => s!.id));
+      const completed = new Set(
+        sess.filter((s) => s && s.status !== "discarded" && !s.deletedAt).map((s) => s!.id),
+      );
       const prSets: PRSet[] = sets
         .filter((s) => completed.has(s.sessionId))
         .map((s) => ({
-          id: s.id, sessionId: s.sessionId, exerciseId: s.exerciseId, weight: s.weight, reps: s.reps, setType: s.setType,
-          durationSec: s.durationSec, distanceM: s.distanceM, completedAt: s.completedAt,
+          id: s.id,
+          sessionId: s.sessionId,
+          exerciseId: s.exerciseId,
+          weight: s.weight,
+          reps: s.reps,
+          setType: s.setType,
+          durationSec: s.durationSec,
+          distanceM: s.distanceM,
+          completedAt: s.completedAt,
         }));
       const recs = computeRecords(prSets);
       const now = Date.now();

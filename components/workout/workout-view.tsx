@@ -5,15 +5,34 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import {
-  ArrowDown, ArrowUp, Check, ChevronDown, ChevronLeft, ChevronRight, Info, ListOrdered, Plus, Repeat, SkipForward, Trash2, TrendingUp,
+  ArrowDown,
+  ArrowUp,
+  Check,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Info,
+  ListOrdered,
+  Plus,
+  Repeat,
+  SkipForward,
+  Trash2,
+  TrendingUp,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useWakeLock } from "@/lib/hooks/use-wake-lock";
 import { useWorkout } from "@/lib/stores/workout";
 import { useRest } from "@/lib/stores/rest";
 import { useExercises, useSettings } from "@/lib/hooks/data";
-import { exerciseContext, finishWorkout, discardWorkout, startWorkout, usesWeight, type ExerciseContext } from "@/lib/workout/engine";
-import { formatDuration } from "@/lib/calc/format";
+import {
+  exerciseContext,
+  finishWorkout,
+  discardWorkout,
+  startWorkout,
+  usesWeight,
+  type ExerciseContext,
+} from "@/lib/workout/engine";
+import { formatDuration, formatDate } from "@/lib/calc/format";
 import { formatWeight } from "@/lib/calc/units";
 import { haptic, HAPTIC, playSound, primeAudio } from "@/lib/feedback";
 import type { LiveExercise, Readiness } from "@/lib/schemas";
@@ -45,21 +64,42 @@ function ReadinessCard({ onSave, onSkip }: { onSave: (r: Readiness) => void; onS
   return (
     <section className="card mb-4 p-4" aria-labelledby="readiness-title">
       <div className="mb-3 flex items-center justify-between">
-        <h2 id="readiness-title" className="font-semibold text-fg">Quick check-in</h2>
-        <Button size="sm" variant="ghost" onClick={onSkip}>Skip</Button>
+        <h2 id="readiness-title" className="text-fg font-semibold">
+          Quick check-in
+        </h2>
+        <Button size="sm" variant="ghost" onClick={onSkip}>
+          Skip
+        </Button>
       </div>
       {rows.map((row) => (
         <fieldset key={row.key} className="mb-3">
-          <legend className="mb-1 flex w-full justify-between text-sm text-fg-2"><span>{row.label}</span><span className="text-xs text-fg-3">{row.low} → {row.high}</span></legend>
+          <legend className="text-fg-2 mb-1 flex w-full justify-between text-sm">
+            <span>{row.label}</span>
+            <span className="text-fg-3 text-xs">
+              {row.low} → {row.high}
+            </span>
+          </legend>
           <div className="grid grid-cols-5 gap-1.5">
             {[1, 2, 3, 4, 5].map((v) => (
-              <button key={v} type="button" aria-pressed={r[row.key] === v} onClick={() => setR({ ...r, [row.key]: v })}
-                className={cn("h-12 rounded-xl text-base font-semibold tabular", r[row.key] === v ? "bg-accent text-accent-fg" : "bg-surface-2 text-fg-2")}>{v}</button>
+              <button
+                key={v}
+                type="button"
+                aria-pressed={r[row.key] === v}
+                onClick={() => setR({ ...r, [row.key]: v })}
+                className={cn(
+                  "tabular h-12 rounded-xl text-base font-semibold",
+                  r[row.key] === v ? "bg-accent text-accent-fg" : "bg-surface-2 text-fg-2",
+                )}
+              >
+                {v}
+              </button>
             ))}
           </div>
         </fieldset>
       ))}
-      <Button variant="primary" className="w-full" onClick={() => onSave(r)}>Save</Button>
+      <Button variant="primary" className="w-full" onClick={() => onSave(r)}>
+        Save
+      </Button>
     </section>
   );
 }
@@ -85,7 +125,9 @@ export function WorkoutView() {
   const [notes, setNotes] = React.useState("");
   const [finishing, setFinishing] = React.useState(false);
 
-  React.useEffect(() => { void useWorkout.getState().load(); }, []);
+  React.useEffect(() => {
+    void useWorkout.getState().load();
+  }, []);
   useWakeLock(!!session);
 
   const live = session?.live ?? [];
@@ -98,11 +140,20 @@ export function WorkoutView() {
   React.useEffect(() => {
     if (!ex || !cur || !session) return;
     let alive = true;
-    void exerciseContext(ex, cur.repMin, cur.repMax, session.id).then((c) => alive && setCtx({ key: ctxKey, value: c }));
-    return () => { alive = false; };
+    void exerciseContext(ex, cur.repMin, cur.repMax, session.id).then(
+      (c) => alive && setCtx({ key: ctxKey, value: c }),
+    );
+    return () => {
+      alive = false;
+    };
   }, [ctxKey, ex]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!loaded) return <div className="p-6"><PageSkeleton /></div>;
+  if (!loaded)
+    return (
+      <div className="p-6">
+        <PageSkeleton />
+      </div>
+    );
   if (!session) {
     return (
       <div className="grid min-h-dvh place-items-center p-6">
@@ -112,8 +163,20 @@ export function WorkoutView() {
           body="Pick a routine from Train, or start empty and add exercises as you go."
           action={
             <div className="flex flex-col gap-2 sm:flex-row">
-              <Button variant="primary" size="lg" onClick={async () => { primeAudio(); await startWorkout({ name: "Freestyle workout" }); await w.load(); }}>Start empty workout</Button>
-              <LinkButton href="/train" size="lg">Choose a routine</LinkButton>
+              <Button
+                variant="primary"
+                size="lg"
+                onClick={async () => {
+                  primeAudio();
+                  await startWorkout({ name: "Freestyle workout" });
+                  await w.load();
+                }}
+              >
+                Start empty workout
+              </Button>
+              <LinkButton href="/train" size="lg">
+                Choose a routine
+              </LinkButton>
             </div>
           }
         />
@@ -154,7 +217,9 @@ export function WorkoutView() {
 
     // Supersets/circuits: move to the next member with this round's set still to do; rest at the end of the round.
     if (le.blockType !== "single") {
-      const members = latest.map((l, i) => ({ l, i })).filter((x) => x.l.blockId === le.blockId && !x.l.skipped);
+      const members = latest
+        .map((l, i) => ({ l, i }))
+        .filter((x) => x.l.blockId === le.blockId && !x.l.skipped);
       const pos = members.findIndex((m) => m.i === ei);
       const after = members.slice(pos + 1).find((m) => m.l.sets[setIdx] && !m.l.sets[setIdx].done);
       if (after) {
@@ -163,29 +228,41 @@ export function WorkoutView() {
       }
       const first = members.find((m) => m.l.sets.some((s) => !s.done));
       if (first) w.setCurrent(first.i);
-      if (settings.autoStartRest) startRest(le.restSec, `Round done · next: ${map[first?.l.exerciseId ?? ""]?.name ?? "finish"}`);
+      if (settings.autoStartRest)
+        startRest(
+          le.restSec,
+          `Round done · next: ${map[first?.l.exerciseId ?? ""]?.name ?? "finish"}`,
+        );
       return;
     }
 
     const exerciseDone = nextInEx === -1 && updated.sets.every((s) => s.done);
     let nextLabel = map[le.exerciseId]?.name ?? "next set";
     if (exerciseDone) {
-      const nextEx = latest.findIndex((l, i) => i > ei && !l.skipped && l.sets.some((s) => !s.done));
-      const wrap = nextEx === -1 ? latest.findIndex((l) => !l.skipped && l.sets.some((s) => !s.done)) : nextEx;
+      const nextEx = latest.findIndex(
+        (l, i) => i > ei && !l.skipped && l.sets.some((s) => !s.done),
+      );
+      const wrap =
+        nextEx === -1 ? latest.findIndex((l) => !l.skipped && l.sets.some((s) => !s.done)) : nextEx;
       if (wrap !== -1) {
         nextLabel = map[latest[wrap].exerciseId]?.name ?? "next";
         setTimeout(() => w.setCurrent(wrap), 450);
       } else {
         nextLabel = "finish up";
-        toast("Every set done. Strong work.", { action: { label: "Finish", onClick: () => setFinishOpen(true) } });
+        toast("Every set done. Strong work.", {
+          action: { label: "Finish", onClick: () => setFinishOpen(true) },
+        });
       }
     }
-    if (settings.autoStartRest && !(exerciseDone && nextLabel === "finish up")) startRest(le.restSec, `Next: ${nextLabel}`);
+    if (settings.autoStartRest && !(exerciseDone && nextLabel === "finish up"))
+      startRest(le.restSec, `Next: ${nextLabel}`);
   };
 
   const applySuggestion = () => {
     if (!sug || !cur) return;
-    cur.sets.forEach((s, i) => { if (!s.done && s.setType !== "warmup") w.updateSet(ci, i, { weightKg: sug.weight }); });
+    cur.sets.forEach((s, i) => {
+      if (!s.done && s.setType !== "warmup") w.updateSet(ci, i, { weightKg: sug.weight });
+    });
     haptic(HAPTIC.tap);
     toast(`Set to ${formatWeight(sug.weight, settings.units)}`);
   };
@@ -193,12 +270,19 @@ export function WorkoutView() {
   const doFinish = async () => {
     setFinishing(true);
     try {
-      const res = await finishWorkout(session.id, { perceivedEffort: effort, notes: notes || session.notes });
+      const res = await finishWorkout(session.id, {
+        perceivedEffort: effort,
+        notes: notes || session.notes,
+      });
       skipRest();
       w.reset();
-      router.replace(`/summary?id=${res.session.id}${res.achievements.length ? `&badges=${res.achievements.map((a) => a.key).join(",")}` : ""}`);
+      router.replace(
+        `/summary?id=${res.session.id}${res.achievements.length ? `&badges=${res.achievements.map((a) => a.key).join(",")}` : ""}`,
+      );
     } catch (e) {
-      toast.error("Couldn't save the workout", { description: e instanceof Error ? e.message : String(e) });
+      toast.error("Couldn't save the workout", {
+        description: e instanceof Error ? e.message : String(e),
+      });
       setFinishing(false);
     }
   };
@@ -207,20 +291,41 @@ export function WorkoutView() {
   const leave = () => (window.history.length > 1 ? router.back() : router.push("/"));
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-2xl flex-col px-4 pb-44 pt-[max(12px,env(safe-area-inset-top))]">
+    <div className="mx-auto flex min-h-dvh max-w-2xl flex-col px-4 pt-[max(12px,env(safe-area-inset-top))] pb-44">
       {/* Header */}
       <header className="sticky top-0 z-30 -mx-4 mb-3 flex items-center gap-2 bg-[color-mix(in_oklab,var(--bg),transparent_6%)] px-4 py-2 backdrop-blur-md">
-        <Button variant="ghost" size="icon" onClick={leave} aria-label="Minimise workout (it keeps running)"><ChevronDown /></Button>
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={leave}
+          aria-label="Minimise workout (it keeps running)"
+        >
+          <ChevronDown />
+        </Button>
         <div className="min-w-0 flex-1 text-center">
-          <p className="truncate font-semibold text-fg">{session.name}</p>
-          <p className="text-sm tabular text-fg-2" aria-label={`Elapsed ${formatDuration(elapsed)}, ${doneSets} of ${totalSets} sets done`}>
+          <p className="text-fg truncate font-semibold">{session.name}</p>
+          <p
+            className="tabular text-fg-2 text-sm"
+            aria-label={`Elapsed ${formatDuration(elapsed)}, ${doneSets} of ${totalSets} sets done`}
+          >
             {formatDuration(elapsed, { forceHours: elapsed >= 3600 })} · {doneSets}/{totalSets} sets
           </p>
         </div>
-        <Button variant="primary" size="md" onClick={() => setFinishOpen(true)} data-testid="finish-workout">Finish</Button>
+        <Button
+          variant="primary"
+          size="md"
+          onClick={() => setFinishOpen(true)}
+          data-testid="finish-workout"
+        >
+          Finish
+        </Button>
       </header>
-      <div className="mb-4 h-1.5 overflow-hidden rounded-full bg-surface-2" aria-hidden>
-        <motion.div className="h-full rounded-full bg-accent" animate={{ width: `${totalSets ? (doneSets / totalSets) * 100 : 0}%` }} transition={{ type: "spring", stiffness: 120, damping: 20 }} />
+      <div className="bg-surface-2 mb-4 h-1.5 overflow-hidden rounded-full" aria-hidden>
+        <motion.div
+          className="bg-accent h-full rounded-full"
+          animate={{ width: `${totalSets ? (doneSets / totalSets) * 100 : 0}%` }}
+          transition={{ type: "spring", stiffness: 120, damping: 20 }}
+        />
       </div>
 
       {showReadiness ? (
@@ -229,38 +334,77 @@ export function WorkoutView() {
           onSave={(r) => {
             w.patchSession({ readiness: r });
             const avg = (r.sleep + r.energy + (6 - r.soreness)) / 3;
-            if (avg <= 2.3) toast("Low readiness today", { description: "Consider trimming load ~10% or a set per exercise. Showing up still counts." });
+            if (avg <= 2.3)
+              toast("Low readiness today", {
+                description:
+                  "Consider trimming load ~10% or a set per exercise. Showing up still counts.",
+              });
           }}
         />
       ) : null}
 
       {/* Exercise strip */}
       {live.length ? (
-        <nav aria-label="Exercises in this workout" className="no-scrollbar -mx-4 mb-4 flex gap-2 overflow-x-auto px-4">
+        <nav
+          aria-label="Exercises in this workout"
+          className="no-scrollbar -mx-4 mb-4 flex gap-2 overflow-x-auto px-4"
+        >
           {live.map((l, i) => {
             const e = map[l.exerciseId];
             const d = l.sets.filter((s) => s.done).length;
             const complete = d === l.sets.length && d > 0;
             return (
-              <button key={l.id} type="button" onClick={() => goTo(i)} aria-current={i === ci ? "step" : undefined}
-                className={cn("flex h-11 shrink-0 items-center gap-2 rounded-full border px-3.5 text-sm font-medium",
-                  i === ci ? "border-transparent bg-fg text-bg" : "border-line-strong bg-surface-1 text-fg-2",
-                  l.skipped && "line-through opacity-60")}>
-                {complete ? <Check className="size-4 text-accent-ink" aria-hidden /> : <span className="tabular text-xs">{i + 1}</span>}
+              <button
+                key={l.id}
+                type="button"
+                onClick={() => goTo(i)}
+                aria-current={i === ci ? "step" : undefined}
+                className={cn(
+                  "flex h-11 shrink-0 items-center gap-2 rounded-full border px-3.5 text-sm font-medium",
+                  i === ci
+                    ? "bg-fg text-bg border-transparent"
+                    : "border-line-strong bg-surface-1 text-fg-2",
+                  l.skipped && "line-through opacity-60",
+                )}
+              >
+                {complete ? (
+                  <Check className="text-accent-ink size-4" aria-hidden />
+                ) : (
+                  <span className="tabular text-xs">{i + 1}</span>
+                )}
                 <span className="max-w-[140px] truncate">{e?.name ?? "…"}</span>
-                {l.blockType !== "single" ? <span className="rounded-md bg-cyan-soft px-1.5 text-[11px] font-bold text-cyan-ink">{blockLetter(live, l.blockId)}</span> : null}
-                <span className="sr-only">{d} of {l.sets.length} sets done{complete ? ", complete" : ""}</span>
+                {l.blockType !== "single" ? (
+                  <span className="bg-cyan-soft text-cyan-ink rounded-md px-1.5 text-[11px] font-bold">
+                    {blockLetter(live, l.blockId)}
+                  </span>
+                ) : null}
+                <span className="sr-only">
+                  {d} of {l.sets.length} sets done{complete ? ", complete" : ""}
+                </span>
               </button>
             );
           })}
-          <button type="button" onClick={() => setPickerOpen("add")} className="flex h-11 shrink-0 items-center gap-1.5 rounded-full border border-dashed border-line-strong px-3.5 text-sm font-medium text-accent-ink">
+          <button
+            type="button"
+            onClick={() => setPickerOpen("add")}
+            className="border-line-strong text-accent-ink flex h-11 shrink-0 items-center gap-1.5 rounded-full border border-dashed px-3.5 text-sm font-medium"
+          >
             <Plus className="size-4" /> Add
           </button>
         </nav>
       ) : null}
 
       {!cur || !ex ? (
-        <EmptyState icon="bar" title="Add your first exercise" body="Search the library or pick from a favourites list." action={<Button variant="primary" size="lg" onClick={() => setPickerOpen("add")}><Plus /> Add exercise</Button>} />
+        <EmptyState
+          icon="bar"
+          title="Add your first exercise"
+          body="Search the library or pick from a favourites list."
+          action={
+            <Button variant="primary" size="lg" onClick={() => setPickerOpen("add")}>
+              <Plus /> Add exercise
+            </Button>
+          }
+        />
       ) : (
         <AnimatePresence mode="wait" initial={false}>
           <motion.section
@@ -272,28 +416,68 @@ export function WorkoutView() {
             aria-labelledby="current-exercise"
           >
             <div className="mb-4 flex items-start gap-3">
-              <div className="size-16 shrink-0 overflow-hidden rounded-2xl bg-surface-2"><MuscleThumb primary={ex.primaryMuscles} secondary={ex.secondaryMuscles} className="size-full" /></div>
+              <div className="bg-surface-2 size-16 shrink-0 overflow-hidden rounded-2xl">
+                <MuscleThumb
+                  primary={ex.primaryMuscles}
+                  secondary={ex.secondaryMuscles}
+                  className="size-full"
+                />
+              </div>
               <div className="min-w-0 flex-1">
                 {cur.blockType !== "single" ? (
-                  <p className="text-xs font-bold uppercase tracking-wider text-cyan-ink">{cur.blockType === "superset" ? "Superset" : "Circuit"} {blockLetter(live, cur.blockId)}</p>
+                  <p className="text-cyan-ink text-xs font-bold tracking-wider uppercase">
+                    {cur.blockType === "superset" ? "Superset" : "Circuit"}{" "}
+                    {blockLetter(live, cur.blockId)}
+                  </p>
                 ) : null}
-                <h1 id="current-exercise" className="font-display text-3xl font-bold uppercase leading-none text-fg">{ex.name}</h1>
-                <p className="mt-1 text-sm text-fg-2">
-                  {cur.repMax ? `${cur.sets.length} × ${cur.repMin === cur.repMax ? cur.repMax : `${cur.repMin}–${cur.repMax}`}` : `${cur.sets.length} sets`}
-                  {cur.targetRpe ? ` · RPE ${cur.targetRpe}` : ""} · rest {formatDuration(cur.restSec)}
+                <h1
+                  id="current-exercise"
+                  className="font-display text-fg text-3xl leading-none font-bold uppercase"
+                >
+                  {ex.name}
+                </h1>
+                <p className="text-fg-2 mt-1 text-sm">
+                  {cur.repMax
+                    ? `${cur.sets.length} × ${cur.repMin === cur.repMax ? cur.repMax : `${cur.repMin}–${cur.repMax}`}`
+                    : `${cur.sets.length} sets`}
+                  {cur.targetRpe ? ` · RPE ${cur.targetRpe}` : ""} · rest{" "}
+                  {formatDuration(cur.restSec)}
                 </p>
               </div>
-              <Link href={`/exercise?id=${ex.id}`} className="grid size-12 shrink-0 place-items-center rounded-2xl text-fg-2 hover:bg-surface-2" aria-label={`How to do ${ex.name}`}><Info className="size-5" /></Link>
+              <Link
+                href={`/exercise?id=${ex.id}`}
+                className="text-fg-2 hover:bg-surface-2 grid size-12 shrink-0 place-items-center rounded-2xl"
+                aria-label={`How to do ${ex.name}`}
+              >
+                <Info className="size-5" />
+              </Link>
             </div>
-            {cur.notes ? <p className="mb-3 rounded-2xl bg-surface-1 p-3 text-sm text-fg-2">{cur.notes}</p> : null}
+            {cur.notes ? (
+              <p className="bg-surface-1 text-fg-2 mb-3 rounded-2xl p-3 text-sm">{cur.notes}</p>
+            ) : null}
 
             {sug && usesWeight(ex) && sug.kind !== "repeat" ? (
-              <button type="button" onClick={applySuggestion}
-                className={cn("mb-3 flex min-h-12 w-full items-center gap-2 rounded-2xl px-4 text-left text-sm font-semibold",
-                  sug.kind === "increase" ? "bg-accent-soft text-accent-ink" : "bg-[color-mix(in_oklab,var(--heat-1),transparent_86%)] text-warning")}>
+              <button
+                type="button"
+                onClick={applySuggestion}
+                className={cn(
+                  "mb-3 flex min-h-12 w-full items-center gap-2 rounded-2xl px-4 text-left text-sm font-semibold",
+                  sug.kind === "increase"
+                    ? "bg-accent-soft text-accent-ink"
+                    : "text-warning bg-[color-mix(in_oklab,var(--heat-1),transparent_86%)]",
+                )}
+              >
                 <TrendingUp className="size-4 shrink-0" aria-hidden />
-                <span className="flex-1">{sug.kind === "increase" ? `Try ${formatWeight(sug.weight, settings.units)}` : sug.kind === "deload" ? `Deload to ${formatWeight(sug.weight, settings.units)}` : `Hold ${formatWeight(sug.weight, settings.units)}`}</span>
-                <span className="text-xs font-medium opacity-80">{sug.message.split("—")[0].trim()} · tap to apply</span>
+                <span className="flex-1">
+                  {sug.kind === "increase"
+                    ? `Try ${formatWeight(sug.weight, settings.units)}`
+                    : sug.kind === "deload"
+                      ? `Deload to ${formatWeight(sug.weight, settings.units)}`
+                      : `Hold ${formatWeight(sug.weight, settings.units)}`}
+                </span>
+                <span className="text-xs font-medium opacity-80">
+                  {sug.message.split("—")[0].trim()} · tap to apply
+                </span>
               </button>
             ) : null}
 
@@ -314,24 +498,65 @@ export function WorkoutView() {
                       onRemove={() => {
                         const removed = s;
                         w.removeSet(ci, i);
-                        toast("Set deleted", { action: { label: "Undo", onClick: () => w.patchSession({ live: live.map((l, k) => (k === ci ? { ...l, sets: [...l.sets.slice(0, i), removed, ...l.sets.slice(i)] } : l)) }) } });
+                        toast("Set deleted", {
+                          action: {
+                            label: "Undo",
+                            onClick: () =>
+                              w.patchSession({
+                                live: live.map((l, k) =>
+                                  k === ci
+                                    ? {
+                                        ...l,
+                                        sets: [...l.sets.slice(0, i), removed, ...l.sets.slice(i)],
+                                      }
+                                    : l,
+                                ),
+                              }),
+                          },
+                        });
                       }}
                       onPlates={() => setPlatesOpen(true)}
                     />
                   </li>
                 ) : (
-                  <li key={s.id}><SetRow n={i + 1} s={s} e={ex} units={settings.units} active={false} onSelect={() => setActiveSet((a) => ({ ...a, [cur.id]: i }))} /></li>
+                  <li key={s.id}>
+                    <SetRow
+                      n={i + 1}
+                      s={s}
+                      e={ex}
+                      units={settings.units}
+                      active={false}
+                      onSelect={() => setActiveSet((a) => ({ ...a, [cur.id]: i }))}
+                    />
+                  </li>
                 ),
               )}
             </ol>
             <div className="mt-3 grid grid-cols-3 gap-2">
-              <Button onClick={() => { w.addSet(ci); setActiveSet((a) => ({ ...a, [cur.id]: cur.sets.length })); }}><Plus /> Set</Button>
-              <Button onClick={() => setPickerOpen("swap")}><Repeat /> Swap</Button>
-              <Button onClick={() => { w.toggleSkip(ci); if (!cur.skipped) goTo(Math.min(ci + 1, live.length - 1)); }}><SkipForward /> {cur.skipped ? "Unskip" : "Skip"}</Button>
+              <Button
+                onClick={() => {
+                  w.addSet(ci);
+                  setActiveSet((a) => ({ ...a, [cur.id]: cur.sets.length }));
+                }}
+              >
+                <Plus /> Set
+              </Button>
+              <Button onClick={() => setPickerOpen("swap")}>
+                <Repeat /> Swap
+              </Button>
+              <Button
+                onClick={() => {
+                  w.toggleSkip(ci);
+                  if (!cur.skipped) goTo(Math.min(ci + 1, live.length - 1));
+                }}
+              >
+                <SkipForward /> {cur.skipped ? "Unskip" : "Skip"}
+              </Button>
             </div>
             {ctx?.last ? (
-              <p className="mt-4 text-center text-xs text-fg-3">
-                Last time ({new Date(ctx.last[0].completedAt).toLocaleDateString(undefined, { day: "numeric", month: "short" })}): {ctx.last.map((l) => formatSet(l, settings.units)).join(", ")}
+              <p className="text-fg-3 mt-4 text-center text-xs">
+                Last time ({formatDate(ctx.last[0].completedAt, { day: "numeric", month: "short" })}
+                ): {ctx.last.map((l) => formatSet(l, settings.units)).join(", ")}
               </p>
             ) : null}
           </motion.section>
@@ -340,38 +565,136 @@ export function WorkoutView() {
 
       {/* Bottom dock: rest timer + navigation */}
       <div className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-2xl px-3 pb-[max(12px,env(safe-area-inset-bottom))]">
-        <div className="mb-2"><RestBar /></div>
-        <div className="glass flex items-center gap-2 rounded-[24px] border border-line-strong p-2 shadow-2xl">
-          <Button variant="secondary" size="icon" className="size-14" onClick={() => goTo(ci - 1)} disabled={ci === 0} aria-label="Previous exercise"><ChevronLeft /></Button>
-          <Button variant="ghost" size="lg" className="flex-1" onClick={() => setOverviewOpen(true)}><ListOrdered /> {live.length ? `${ci + 1} of ${live.length}` : "Overview"}</Button>
-          <Button variant="secondary" size="icon" className="size-14" onClick={() => goTo(ci + 1)} disabled={ci >= live.length - 1} aria-label="Next exercise"><ChevronRight /></Button>
+        <div className="mb-2">
+          <RestBar />
+        </div>
+        <div className="glass border-line-strong flex items-center gap-2 rounded-[24px] border p-2 shadow-2xl">
+          <Button
+            variant="secondary"
+            size="icon"
+            className="size-14"
+            onClick={() => goTo(ci - 1)}
+            disabled={ci === 0}
+            aria-label="Previous exercise"
+          >
+            <ChevronLeft />
+          </Button>
+          <Button
+            variant="ghost"
+            size="lg"
+            className="flex-1"
+            onClick={() => setOverviewOpen(true)}
+          >
+            <ListOrdered /> {live.length ? `${ci + 1} of ${live.length}` : "Overview"}
+          </Button>
+          <Button
+            variant="secondary"
+            size="icon"
+            className="size-14"
+            onClick={() => goTo(ci + 1)}
+            disabled={ci >= live.length - 1}
+            aria-label="Next exercise"
+          >
+            <ChevronRight />
+          </Button>
         </div>
       </div>
 
       {/* Overview: reorder, skip, remove, discard */}
-      <Sheet open={overviewOpen} onOpenChange={setOverviewOpen} title="Workout overview" description={`${doneSets} of ${totalSets} sets done`}>
+      <Sheet
+        open={overviewOpen}
+        onOpenChange={setOverviewOpen}
+        title="Workout overview"
+        description={`${doneSets} of ${totalSets} sets done`}
+      >
         <ol className="space-y-1">
           {live.map((l, i) => {
             const e = map[l.exerciseId];
             return (
-              <li key={l.id} className={cn("flex items-center gap-2 rounded-2xl p-2", i === ci && "bg-surface-2")}>
-                <button type="button" className="min-w-0 flex-1 text-left" onClick={() => { goTo(i); setOverviewOpen(false); }}>
-                  <span className={cn("block truncate font-semibold text-fg", l.skipped && "line-through opacity-60")}>{i + 1}. {e?.name}</span>
-                  <span className="text-sm text-fg-2">{l.sets.filter((s) => s.done).length}/{l.sets.length} sets{l.blockType !== "single" ? ` · ${l.blockType} ${blockLetter(live, l.blockId)}` : ""}</span>
+              <li
+                key={l.id}
+                className={cn(
+                  "flex items-center gap-2 rounded-2xl p-2",
+                  i === ci && "bg-surface-2",
+                )}
+              >
+                <button
+                  type="button"
+                  className="min-w-0 flex-1 text-left"
+                  onClick={() => {
+                    goTo(i);
+                    setOverviewOpen(false);
+                  }}
+                >
+                  <span
+                    className={cn(
+                      "text-fg block truncate font-semibold",
+                      l.skipped && "line-through opacity-60",
+                    )}
+                  >
+                    {i + 1}. {e?.name}
+                  </span>
+                  <span className="text-fg-2 text-sm">
+                    {l.sets.filter((s) => s.done).length}/{l.sets.length} sets
+                    {l.blockType !== "single"
+                      ? ` · ${l.blockType} ${blockLetter(live, l.blockId)}`
+                      : ""}
+                  </span>
                 </button>
-                <Button size="icon-sm" variant="ghost" aria-label={`Move ${e?.name} up`} disabled={i === 0} onClick={() => w.move(i, i - 1)}><ArrowUp /></Button>
-                <Button size="icon-sm" variant="ghost" aria-label={`Move ${e?.name} down`} disabled={i === live.length - 1} onClick={() => w.move(i, i + 1)}><ArrowDown /></Button>
-                <Button size="icon-sm" variant="ghost" aria-label={`Remove ${e?.name}`} onClick={() => {
-                  const removed = w.removeExercise(i);
-                  if (removed) toast(`${e?.name} removed`, { action: { label: "Undo", onClick: () => w.restoreExercise(i, removed) } });
-                }}><Trash2 /></Button>
+                <Button
+                  size="icon-sm"
+                  variant="ghost"
+                  aria-label={`Move ${e?.name} up`}
+                  disabled={i === 0}
+                  onClick={() => w.move(i, i - 1)}
+                >
+                  <ArrowUp />
+                </Button>
+                <Button
+                  size="icon-sm"
+                  variant="ghost"
+                  aria-label={`Move ${e?.name} down`}
+                  disabled={i === live.length - 1}
+                  onClick={() => w.move(i, i + 1)}
+                >
+                  <ArrowDown />
+                </Button>
+                <Button
+                  size="icon-sm"
+                  variant="ghost"
+                  aria-label={`Remove ${e?.name}`}
+                  onClick={() => {
+                    const removed = w.removeExercise(i);
+                    if (removed)
+                      toast(`${e?.name} removed`, {
+                        action: { label: "Undo", onClick: () => w.restoreExercise(i, removed) },
+                      });
+                  }}
+                >
+                  <Trash2 />
+                </Button>
               </li>
             );
           })}
         </ol>
         <div className="mt-4 grid gap-2">
-          <Button onClick={() => { setOverviewOpen(false); setPickerOpen("add"); }}><Plus /> Add exercise</Button>
-          <Button variant="danger" onClick={() => { setOverviewOpen(false); setDiscardOpen(true); }}><Trash2 /> Discard workout</Button>
+          <Button
+            onClick={() => {
+              setOverviewOpen(false);
+              setPickerOpen("add");
+            }}
+          >
+            <Plus /> Add exercise
+          </Button>
+          <Button
+            variant="danger"
+            onClick={() => {
+              setOverviewOpen(false);
+              setDiscardOpen(true);
+            }}
+          >
+            <Trash2 /> Discard workout
+          </Button>
         </div>
       </Sheet>
 
@@ -396,20 +719,53 @@ export function WorkoutView() {
         open={finishOpen}
         onOpenChange={setFinishOpen}
         title="Finish workout?"
-        description={totalSets - doneSets > 0 ? `${totalSets - doneSets} set${totalSets - doneSets === 1 ? "" : "s"} not done — they won't be saved.` : "Nice. Everything's done."}
+        description={
+          totalSets - doneSets > 0
+            ? `${totalSets - doneSets} set${totalSets - doneSets === 1 ? "" : "s"} not done — they won't be saved.`
+            : "Nice. Everything's done."
+        }
         footer={
           <>
-            <Button variant="ghost" onClick={() => setFinishOpen(false)}>Keep going</Button>
-            <Button variant="primary" onClick={doFinish} disabled={finishing || doneSets === 0} data-testid="confirm-finish">{finishing ? "Saving…" : "Finish"}</Button>
+            <Button variant="ghost" onClick={() => setFinishOpen(false)}>
+              Keep going
+            </Button>
+            <Button
+              variant="primary"
+              onClick={doFinish}
+              disabled={finishing || doneSets === 0}
+              data-testid="confirm-finish"
+            >
+              {finishing ? "Saving…" : "Finish"}
+            </Button>
           </>
         }
       >
-        {doneSets === 0 ? <p className="mb-3 text-sm text-warning">Complete at least one set first, or discard the workout from the overview.</p> : null}
+        {doneSets === 0 ? (
+          <p className="text-warning mb-3 text-sm">
+            Complete at least one set first, or discard the workout from the overview.
+          </p>
+        ) : null}
         <div className="mb-4">
-          <div className="mb-1 flex justify-between text-sm"><span className="font-medium text-fg-2">How hard was it?</span><span className="font-semibold tabular text-fg">{effort}/10</span></div>
-          <Slider aria-label="Session effort" min={1} max={10} step={1} value={[effort]} onValueChange={([v]) => setEffort(v)} />
+          <div className="mb-1 flex justify-between text-sm">
+            <span className="text-fg-2 font-medium">How hard was it?</span>
+            <span className="tabular text-fg font-semibold">{effort}/10</span>
+          </div>
+          <Slider
+            aria-label="Session effort"
+            min={1}
+            max={10}
+            step={1}
+            value={[effort]}
+            onValueChange={([v]) => setEffort(v)}
+          />
         </div>
-        <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Notes (optional)" aria-label="Workout notes" maxLength={2000} />
+        <Textarea
+          value={notes}
+          onChange={(e) => setNotes(e.target.value)}
+          placeholder="Notes (optional)"
+          aria-label="Workout notes"
+          maxLength={2000}
+        />
       </Dialog>
 
       <ConfirmDialog
@@ -428,7 +784,14 @@ export function WorkoutView() {
       />
 
       {cur && ex ? (
-        <PlateCalculator open={platesOpen} onOpenChange={setPlatesOpen} weightKg={cur.sets[si]?.weightKg ?? 0} barKg={settings.barWeightKg} platesKg={settings.platesKg} units={settings.units} />
+        <PlateCalculator
+          open={platesOpen}
+          onOpenChange={setPlatesOpen}
+          weightKg={cur.sets[si]?.weightKg ?? 0}
+          barKg={settings.barWeightKg}
+          platesKg={settings.platesKg}
+          units={settings.units}
+        />
       ) : null}
     </div>
   );

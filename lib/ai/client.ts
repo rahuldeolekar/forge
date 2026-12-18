@@ -22,7 +22,10 @@ export function aiAvailable(): Promise<boolean> {
 }
 
 export class CoachError extends Error {
-  constructor(public code: string, message: string) {
+  constructor(
+    public code: string,
+    message: string,
+  ) {
     super(message);
   }
 }
@@ -54,11 +57,17 @@ export async function streamCoach(opts: StreamOptions): Promise<void> {
     });
   } catch (e) {
     if (opts.signal?.aborted) throw e;
-    throw new CoachError("offline", "You're offline, so the AI coach isn't available. The offline coach can still help.");
+    throw new CoachError(
+      "offline",
+      "You're offline, so the AI coach isn't available. The offline coach can still help.",
+    );
   }
   if (!res.ok || !res.body) {
     const body = (await res.json().catch(() => null)) as { code?: string; message?: string } | null;
-    throw new CoachError(body?.code ?? "http_" + res.status, body?.message ?? "The coach couldn't answer right now.");
+    throw new CoachError(
+      body?.code ?? "http_" + res.status,
+      body?.message ?? "The coach couldn't answer right now.",
+    );
   }
   const reader = res.body.getReader();
   const decoder = new TextDecoder();
@@ -83,7 +92,8 @@ export async function streamCoach(opts: StreamOptions): Promise<void> {
         // Validate again on the client: the app only ever acts on well-formed proposals.
         const a = coachActionSchema.safeParse(ev.action);
         if (a.success) opts.onAction?.(a.data);
-      } else if (ev.type === "error") throw new CoachError(ev.code ?? "error", ev.message ?? "The coach ran into a problem.");
+      } else if (ev.type === "error")
+        throw new CoachError(ev.code ?? "error", ev.message ?? "The coach ran into a problem.");
     }
   }
 }
@@ -115,7 +125,18 @@ export async function applyCoachAction(action: CoachAction): Promise<ApplyResult
         blocks: items.map((i) => ({
           id: uid(),
           type: "single" as const,
-          items: [{ id: uid(), exerciseId: i.exerciseId, sets: i.sets, repMin: Math.min(i.repMin, i.repMax), repMax: Math.max(i.repMin, i.repMax), restSec: i.restSec, targetRpe: i.targetRpe, notes: i.notes }],
+          items: [
+            {
+              id: uid(),
+              exerciseId: i.exerciseId,
+              sets: i.sets,
+              repMin: Math.min(i.repMin, i.repMax),
+              repMax: Math.max(i.repMin, i.repMax),
+              restSec: i.restSec,
+              targetRpe: i.targetRpe,
+              notes: i.notes,
+            },
+          ],
         })),
       });
       return { message: `Saved “${r.name}” to your routines`, href: `/routine?id=${r.id}` };
@@ -125,9 +146,16 @@ export async function applyCoachAction(action: CoachAction): Promise<ApplyResult
       const lists = await repos.favouriteLists.all();
       const existing = lists.find((l) => l.name.toLowerCase() === action.listName.toLowerCase());
       if (existing) {
-        await repos.favouriteLists.update(existing.id, { exerciseIds: [...new Set([...existing.exerciseIds, ...ids])] });
+        await repos.favouriteLists.update(existing.id, {
+          exerciseIds: [...new Set([...existing.exerciseIds, ...ids])],
+        });
       } else {
-        await repos.favouriteLists.create({ name: action.listName, emoji: "⭐", colour: LIST_COLOURS[lists.length % LIST_COLOURS.length], exerciseIds: ids });
+        await repos.favouriteLists.create({
+          name: action.listName,
+          emoji: "⭐",
+          colour: LIST_COLOURS[lists.length % LIST_COLOURS.length],
+          exerciseIds: ids,
+        });
       }
       return { message: `Added ${ids.length} to ${action.listName}`, href: "/train#favourites" };
     }
@@ -147,7 +175,11 @@ export async function applyCoachAction(action: CoachAction): Promise<ApplyResult
         }));
         if (changed) await repos.routines.update(r.id, { blocks });
       }
-      return { message: n ? `Swapped in ${n} routine slot${n === 1 ? "" : "s"}` : "That exercise isn't in any routine yet" };
+      return {
+        message: n
+          ? `Swapped in ${n} routine slot${n === 1 ? "" : "s"}`
+          : "That exercise isn't in any routine yet",
+      };
     }
     case "adjust_weights": {
       const routines = await repos.routines.all();
@@ -167,7 +199,11 @@ export async function applyCoachAction(action: CoachAction): Promise<ApplyResult
         }));
         if (changed) await repos.routines.update(r.id, { blocks });
       }
-      return { message: n ? `Updated ${n} target weight${n === 1 ? "" : "s"}` : "Those exercises aren't in any routine yet" };
+      return {
+        message: n
+          ? `Updated ${n} target weight${n === 1 ? "" : "s"}`
+          : "Those exercises aren't in any routine yet",
+      };
     }
     case "schedule_routine": {
       const routines = await repos.routines.all();
@@ -186,7 +222,8 @@ export async function snapshotForUndo(action: CoachAction): Promise<() => Promis
   if (action.type === "propose_routine") {
     const before = new Set((await repos.routines.all()).map((r) => r.id));
     return async () => {
-      for (const r of await repos.routines.all()) if (!before.has(r.id)) await repos.routines.remove(r.id);
+      for (const r of await repos.routines.all())
+        if (!before.has(r.id)) await repos.routines.remove(r.id);
     };
   }
   if (action.type === "add_to_favourites") {
@@ -202,6 +239,7 @@ export async function snapshotForUndo(action: CoachAction): Promise<() => Promis
   }
   const routines = await repos.routines.all();
   return async () => {
-    for (const r of routines) await repos.routines.update(r.id, { blocks: r.blocks, scheduledDays: r.scheduledDays });
+    for (const r of routines)
+      await repos.routines.update(r.id, { blocks: r.blocks, scheduledDays: r.scheduledDays });
   };
 }

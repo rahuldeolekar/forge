@@ -31,7 +31,8 @@ export function estimateRoutineSeconds(blocks: DurationBlock[]): number {
       total += it.sets * setWorkSeconds(it) + Math.max(0, it.sets - 1) * it.restSec + 60;
     } else {
       const rounds = b.rounds ?? Math.max(...b.items.map((i) => i.sets));
-      const roundWork = b.items.reduce((s, i) => s + setWorkSeconds(i), 0) + (b.items.length - 1) * 10;
+      const roundWork =
+        b.items.reduce((s, i) => s + setWorkSeconds(i), 0) + (b.items.length - 1) * 10;
       const rest = Math.max(...b.items.map((i) => i.restSec));
       total += rounds * roundWork + Math.max(0, rounds - 1) * rest + 60;
     }

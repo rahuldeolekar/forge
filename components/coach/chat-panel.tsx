@@ -29,12 +29,25 @@ const STARTERS = [
 
 function Markdown({ children }: { children: string }) {
   return (
-    <div className="prose-coach text-[15px] leading-relaxed text-fg">
+    <div className="prose-coach text-fg text-[15px] leading-relaxed">
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         components={{
           a: ({ href, children: c }) =>
-            href?.startsWith("/") ? <Link href={href} className="text-accent-ink underline">{c}</Link> : <a href={href} target="_blank" rel="noreferrer noopener" className="text-accent-ink underline">{c}</a>,
+            href?.startsWith("/") ? (
+              <Link href={href} className="text-accent-ink underline">
+                {c}
+              </Link>
+            ) : (
+              <a
+                href={href}
+                target="_blank"
+                rel="noreferrer noopener"
+                className="text-accent-ink underline"
+              >
+                {c}
+              </a>
+            ),
         }}
       >
         {children}
@@ -52,7 +65,12 @@ function useThread() {
     });
   }, []);
   const messages = useLiveQuery(
-    async () => (threadId ? (await repos.chatMessages.all()).filter((m) => m.threadId === threadId).sort((a, b) => a.createdAt - b.createdAt) : []),
+    async () =>
+      threadId
+        ? (await repos.chatMessages.all())
+            .filter((m) => m.threadId === threadId)
+            .sort((a, b) => a.createdAt - b.createdAt)
+        : [],
     [threadId],
   );
   const ensure = async (firstText: string) => {
@@ -71,22 +89,38 @@ function useThread() {
 
 function SetupCard() {
   return (
-    <div className="rounded-2xl border border-line bg-surface-2 p-4 text-sm" data-testid="coach-setup">
-      <p className="flex items-center gap-2 font-semibold text-fg"><KeyRound className="size-4 text-accent-ink" aria-hidden /> Offline coach</p>
-      <p className="mt-1 text-fg-2">
-        I&apos;m answering from your training data with built-in rules, so I work with no account and no internet. To unlock open conversation, add an Anthropic API key to the server as <code className="rounded bg-surface-3 px-1">ANTHROPIC_API_KEY</code> — SETUP.md walks through it.
+    <div
+      className="border-line bg-surface-2 rounded-2xl border p-4 text-sm"
+      data-testid="coach-setup"
+    >
+      <p className="text-fg flex items-center gap-2 font-semibold">
+        <KeyRound className="text-accent-ink size-4" aria-hidden /> Offline coach
+      </p>
+      <p className="text-fg-2 mt-1">
+        I&apos;m answering from your training data with built-in rules, so I work with no account
+        and no internet. To unlock open conversation, add an Anthropic API key to the server as{" "}
+        <code className="bg-surface-3 rounded px-1">ANTHROPIC_API_KEY</code> — SETUP.md walks
+        through it.
       </p>
     </div>
   );
 }
 
-export function ChatPanel({ variant = "page", onClose }: { variant?: "page" | "dock"; onClose?: () => void }) {
+export function ChatPanel({
+  variant = "page",
+  onClose,
+}: {
+  variant?: "page" | "dock";
+  onClose?: () => void;
+}) {
   const { list } = useExercises();
   const { threadId, messages, ensure, reset } = useThread();
   const consumePrefill = useUI((s) => s.consumePrefill);
   const [ai, setAi] = React.useState<boolean | null>(null);
   const [input, setInput] = React.useState("");
-  const [pending, setPending] = React.useState<{ text: string; actions: StoredAction[] } | null>(null);
+  const [pending, setPending] = React.useState<{ text: string; actions: StoredAction[] } | null>(
+    null,
+  );
   const [error, setError] = React.useState<string | null>(null);
   const abort = React.useRef<AbortController | null>(null);
   const scroller = React.useRef<HTMLDivElement>(null);
@@ -122,7 +156,11 @@ export function ChatPanel({ variant = "page", onClose }: { variant?: "page" | "d
       const fallback = (note?: string) => {
         const r = ruleBasedReply(q, ctx, list);
         text_ = (note ? `_${note}_\n\n` : "") + r.text;
-        actions.splice(0, actions.length, ...r.actions.map((a) => ({ id: uid(), status: "pending" as const, action: a })));
+        actions.splice(
+          0,
+          actions.length,
+          ...r.actions.map((a) => ({ id: uid(), status: "pending" as const, action: a })),
+        );
         source = "rules";
       };
 
@@ -131,9 +169,13 @@ export function ChatPanel({ variant = "page", onClose }: { variant?: "page" | "d
         abort.current = ctrl;
         try {
           await streamCoach({
-            messages: [...history, { role: "user" as const, content: q }].filter((m) => m.content.trim()),
+            messages: [...history, { role: "user" as const, content: q }].filter((m) =>
+              m.content.trim(),
+            ),
             context: ctx,
-            customExercises: list.filter((e) => e.isCustom).map((e) => ({ id: e.id, name: e.name, primaryMuscles: e.primaryMuscles })),
+            customExercises: list
+              .filter((e) => e.isCustom)
+              .map((e) => ({ id: e.id, name: e.name, primaryMuscles: e.primaryMuscles })),
             signal: ctrl.signal,
             onText: (d) => {
               text_ += d;
@@ -149,7 +191,20 @@ export function ChatPanel({ variant = "page", onClose }: { variant?: "page" | "d
           if (ctrl.signal.aborted) {
             source = "ai";
             text_ = text_ ? `${text_}\n\n_Stopped._` : "_Stopped._";
-          } else if (e instanceof CoachError && ["no_key", "offline", "unreachable", "upstream_busy", "upstream_error", "bad_key", "forbidden", "daily_limit", "rate_limited"].includes(e.code)) {
+          } else if (
+            e instanceof CoachError &&
+            [
+              "no_key",
+              "offline",
+              "unreachable",
+              "upstream_busy",
+              "upstream_error",
+              "bad_key",
+              "forbidden",
+              "daily_limit",
+              "rate_limited",
+            ].includes(e.code)
+          ) {
             fallback(`${e.message} Here's the offline coach instead:`);
           } else {
             setError(e instanceof Error ? e.message : "The coach couldn't answer.");
@@ -162,7 +217,13 @@ export function ChatPanel({ variant = "page", onClose }: { variant?: "page" | "d
         fallback();
       }
       if (!text_.trim() && actions.length) text_ = "Here's what I'd suggest:";
-      await repos.chatMessages.create({ threadId: tid, role: "assistant", content: text_ || "…", actions, source });
+      await repos.chatMessages.create({
+        threadId: tid,
+        role: "assistant",
+        content: text_ || "…",
+        actions,
+        source,
+      });
       setPending(null);
     },
     [busy, ensure, messages, ai, list],
@@ -180,7 +241,9 @@ export function ChatPanel({ variant = "page", onClose }: { variant?: "page" | "d
   }, [threadId, list.length, consumePrefill, send]);
 
   const setActionStatus = async (m: ChatMessage, id: string, status: StoredAction["status"]) => {
-    await repos.chatMessages.update(m.id, { actions: m.actions.map((a) => (a.id === id ? { ...a, status } : a)) });
+    await repos.chatMessages.update(m.id, {
+      actions: m.actions.map((a) => (a.id === id ? { ...a, status } : a)),
+    });
   };
 
   const asked = new Set((messages ?? []).filter((m) => m.role === "user").map((m) => m.content));
@@ -189,30 +252,65 @@ export function ChatPanel({ variant = "page", onClose }: { variant?: "page" | "d
 
   return (
     <div className={cn("flex min-h-0 flex-1 flex-col", variant === "dock" && "h-full")}>
-      <header className={cn("flex items-center justify-between gap-2", variant === "dock" ? "border-b border-line px-4 py-3" : "mb-3")}>
+      <header
+        className={cn(
+          "flex items-center justify-between gap-2",
+          variant === "dock" ? "border-line border-b px-4 py-3" : "mb-3",
+        )}
+      >
         <div className="flex min-w-0 items-center gap-2">
-          {variant === "dock" ? <h2 className="font-display text-2xl font-bold uppercase text-fg">Coach</h2> : null}
+          {variant === "dock" ? (
+            <h2 className="font-display text-fg text-2xl font-bold uppercase">Coach</h2>
+          ) : null}
           {ai === null ? null : ai ? <Badge tone="accent">AI</Badge> : <Badge>Offline mode</Badge>}
         </div>
         <div className="flex items-center gap-1">
-          <Button variant="ghost" size="icon-sm" aria-label="New conversation" onClick={() => void reset()} disabled={busy || empty}><Plus /></Button>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label="New conversation"
+            onClick={() => void reset()}
+            disabled={busy || empty}
+          >
+            <Plus />
+          </Button>
           {variant === "dock" ? (
             <>
-              <Link href="/coach" onClick={onClose} className="grid size-10 place-items-center rounded-xl text-fg-2 hover:bg-surface-2 hover:text-fg" aria-label="Open full screen"><Maximize2 className="size-[18px]" /></Link>
-              <Button variant="ghost" size="icon-sm" aria-label="Close coach" onClick={onClose}><X /></Button>
+              <Link
+                href="/coach"
+                onClick={onClose}
+                className="text-fg-2 hover:bg-surface-2 hover:text-fg grid size-10 place-items-center rounded-xl"
+                aria-label="Open full screen"
+              >
+                <Maximize2 className="size-[18px]" />
+              </Link>
+              <Button variant="ghost" size="icon-sm" aria-label="Close coach" onClick={onClose}>
+                <X />
+              </Button>
             </>
           ) : null}
         </div>
       </header>
 
-      <div ref={scroller} className={cn("min-h-0 flex-1 overflow-y-auto", variant === "dock" ? "px-4 py-4" : "py-2")} aria-live="polite" aria-busy={busy}>
+      <div
+        ref={scroller}
+        className={cn("min-h-0 flex-1 overflow-y-auto", variant === "dock" ? "px-4 py-4" : "py-2")}
+        aria-live="polite"
+        aria-busy={busy}
+      >
         {empty ? (
           <div className="space-y-4">
             <div className="flex items-start gap-3">
-              <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-accent text-accent-fg"><Sparkles className="size-5" aria-hidden /></span>
+              <span className="bg-accent text-accent-fg grid size-10 shrink-0 place-items-center rounded-2xl">
+                <Sparkles className="size-5" aria-hidden />
+              </span>
               <div>
-                <p className="font-semibold text-fg">Hi! I&apos;m your coach.</p>
-                <p className="text-fg-2">I can see your training history, recovery and PRs. Ask me anything about your training — I&apos;ll explain the why, and I can build routines you accept with one tap.</p>
+                <p className="text-fg font-semibold">Hi! I&apos;m your coach.</p>
+                <p className="text-fg-2">
+                  I can see your training history, recovery and PRs. Ask me anything about your
+                  training — I&apos;ll explain the why, and I can build routines you accept with one
+                  tap.
+                </p>
               </div>
             </div>
             {ai === false ? <SetupCard /> : null}
@@ -220,54 +318,89 @@ export function ChatPanel({ variant = "page", onClose }: { variant?: "page" | "d
         ) : null}
         <ol className="space-y-4">
           {(messages ?? []).map((m) => (
-            <li key={m.id} className={cn("flex", m.role === "user" ? "justify-end" : "justify-start")}>
+            <li
+              key={m.id}
+              className={cn("flex", m.role === "user" ? "justify-end" : "justify-start")}
+            >
               {m.role === "user" ? (
-                <p className="max-w-[85%] whitespace-pre-wrap rounded-[20px] rounded-br-md bg-accent px-4 py-2.5 text-[15px] text-accent-fg">{m.content}</p>
+                <p className="bg-accent text-accent-fg max-w-[85%] rounded-[20px] rounded-br-md px-4 py-2.5 text-[15px] whitespace-pre-wrap">
+                  {m.content}
+                </p>
               ) : (
                 <div className="w-full max-w-[95%]">
                   <Markdown>{m.content}</Markdown>
                   {m.actions.map((a) => (
-                    <ActionCard key={a.id} stored={a} onStatus={(s) => void setActionStatus(m, a.id, s)} />
+                    <ActionCard
+                      key={a.id}
+                      stored={a}
+                      onStatus={(s) => void setActionStatus(m, a.id, s)}
+                    />
                   ))}
-                  {m.source === "rules" ? <p className="mt-1.5 text-xs text-fg-3">Offline coach</p> : null}
+                  {m.source === "rules" ? (
+                    <p className="text-fg-3 mt-1.5 text-xs">Offline coach</p>
+                  ) : null}
                 </div>
               )}
             </li>
           ))}
           {pending ? (
             <li className="w-full max-w-[95%]">
-              {pending.text ? <Markdown>{pending.text}</Markdown> : (
-                <span className="inline-flex items-center gap-1.5 py-2" aria-label="Coach is thinking">
-                  {[0, 1, 2].map((i) => <span key={i} className="size-2 animate-pulse rounded-full bg-fg-3" style={{ animationDelay: `${i * 150}ms` }} />)}
+              {pending.text ? (
+                <Markdown>{pending.text}</Markdown>
+              ) : (
+                <span
+                  className="inline-flex items-center gap-1.5 py-2"
+                  aria-label="Coach is thinking"
+                >
+                  {[0, 1, 2].map((i) => (
+                    <span
+                      key={i}
+                      className="bg-fg-3 size-2 animate-pulse rounded-full"
+                      style={{ animationDelay: `${i * 150}ms` }}
+                    />
+                  ))}
                 </span>
               )}
               {pending.actions.map((a) => (
-                <div key={a.id} className="pointer-events-none opacity-70"><ActionCard stored={a} onStatus={() => undefined} /></div>
+                <div key={a.id} className="pointer-events-none opacity-70">
+                  <ActionCard stored={a} onStatus={() => undefined} />
+                </div>
               ))}
             </li>
           ) : null}
         </ol>
-        {error ? <p className="mt-3 rounded-xl bg-danger-soft px-3 py-2 text-sm text-danger" role="alert">{error}</p> : null}
+        {error ? (
+          <p className="bg-danger-soft text-danger mt-3 rounded-xl px-3 py-2 text-sm" role="alert">
+            {error}
+          </p>
+        ) : null}
       </div>
 
-      <div className={cn("shrink-0", variant === "dock" ? "border-t border-line p-3" : "pt-3")}>
+      <div className={cn("shrink-0", variant === "dock" ? "border-line border-t p-3" : "pt-3")}>
         {!busy && chips.length ? (
-          <div className="mb-2 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
+          <div className="mb-2 flex [scrollbar-width:none] gap-2 overflow-x-auto pb-1">
             {chips.map((c) => (
-              <button key={c} type="button" onClick={() => void send(c)} className="min-h-10 shrink-0 rounded-full border border-line-strong bg-surface-1 px-3.5 text-sm font-medium text-fg hover:bg-surface-2">
+              <button
+                key={c}
+                type="button"
+                onClick={() => void send(c)}
+                className="border-line-strong bg-surface-1 text-fg hover:bg-surface-2 min-h-10 shrink-0 rounded-full border px-3.5 text-sm font-medium"
+              >
                 {c}
               </button>
             ))}
           </div>
         ) : null}
         <form
-          className="flex items-end gap-2 rounded-[22px] border border-line-strong bg-surface-1 p-1.5 focus-within:border-[var(--accent-ink)]"
+          className="border-line-strong bg-surface-1 flex items-end gap-2 rounded-[22px] border p-1.5 focus-within:border-[var(--accent-ink)]"
           onSubmit={(e) => {
             e.preventDefault();
             void send(input);
           }}
         >
-          <label htmlFor={`coach-input-${variant}`} className="sr-only">Message the coach</label>
+          <label htmlFor={`coach-input-${variant}`} className="sr-only">
+            Message the coach
+          </label>
           <textarea
             id={`coach-input-${variant}`}
             ref={inputRef}
@@ -282,16 +415,33 @@ export function ChatPanel({ variant = "page", onClose }: { variant?: "page" | "d
             rows={1}
             maxLength={2000}
             placeholder="Ask about your training…"
-            className="max-h-40 min-h-11 flex-1 resize-none bg-transparent px-3 py-2.5 text-[15px] text-fg outline-none placeholder:text-fg-3 [field-sizing:content]"
+            className="text-fg placeholder:text-fg-3 [field-sizing:content] max-h-40 min-h-11 flex-1 resize-none bg-transparent px-3 py-2.5 text-[15px] outline-none"
             data-testid="coach-input"
           />
           {busy ? (
-            <Button type="button" size="icon" variant="secondary" aria-label="Stop" onClick={() => abort.current?.abort()}><Square /></Button>
+            <Button
+              type="button"
+              size="icon"
+              variant="secondary"
+              aria-label="Stop"
+              onClick={() => abort.current?.abort()}
+            >
+              <Square />
+            </Button>
           ) : (
-            <Button type="submit" size="icon" variant="primary" aria-label="Send" disabled={!input.trim()} data-testid="coach-send"><ArrowUp /></Button>
+            <Button
+              type="submit"
+              size="icon"
+              variant="primary"
+              aria-label="Send"
+              disabled={!input.trim()}
+              data-testid="coach-send"
+            >
+              <ArrowUp />
+            </Button>
           )}
         </form>
-        <p className="mt-2 text-center text-[11px] text-fg-3">{SAFETY_LINE}</p>
+        <p className="text-fg-3 mt-2 text-center text-[11px]">{SAFETY_LINE}</p>
       </div>
     </div>
   );

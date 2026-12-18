@@ -15,7 +15,11 @@ export function ensureSeeded(db: ForgeDB = getDb()): Promise<void> {
       if (v?.value !== SEED_VERSION) {
         const { default: seeds } = await import("@/data/exercises.json");
         // Seeds carry createdAt/updatedAt = 0 so sync and export ignore them.
-        const rows = (seeds as unknown as Exercise[]).map((e) => ({ ...e, createdAt: 0, updatedAt: 0 }));
+        const rows = (seeds as unknown as Exercise[]).map((e) => ({
+          ...e,
+          createdAt: 0,
+          updatedAt: 0,
+        }));
         await db.transaction("rw", db.exercises, db.kv, async () => {
           await db.exercises.bulkPut(rows);
           await db.kv.put({ key: "seedVersion", value: SEED_VERSION, updatedAt: Date.now() });

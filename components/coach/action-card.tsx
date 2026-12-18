@@ -22,7 +22,13 @@ const META = {
 } as const;
 
 /** A coach proposal with Preview / Accept / Edit. Nothing changes until Accept. */
-export function ActionCard({ stored, onStatus }: { stored: StoredAction; onStatus: (status: StoredAction["status"]) => void }) {
+export function ActionCard({
+  stored,
+  onStatus,
+}: {
+  stored: StoredAction;
+  onStatus: (status: StoredAction["status"]) => void;
+}) {
   const { map } = useExercises();
   const settings = useSettings();
   const router = useRouter();
@@ -33,11 +39,15 @@ export function ActionCard({ stored, onStatus }: { stored: StoredAction; onStatu
   const name = (id: string) => map[id]?.name ?? "Unknown exercise";
 
   const title =
-    a.type === "propose_routine" ? a.name
-    : a.type === "add_to_favourites" ? `${a.exerciseIds.length} exercise${a.exerciseIds.length === 1 ? "" : "s"} → ${a.listName}`
-    : a.type === "suggest_substitute" ? `${name(a.fromExerciseId)} → ${name(a.toExerciseId)}`
-    : a.type === "adjust_weights" ? `${a.changes.length} target weight${a.changes.length === 1 ? "" : "s"}`
-    : `${a.routineName} on ${a.days.map((d) => DAY_SHORT[d]).join(", ")}`;
+    a.type === "propose_routine"
+      ? a.name
+      : a.type === "add_to_favourites"
+        ? `${a.exerciseIds.length} exercise${a.exerciseIds.length === 1 ? "" : "s"} → ${a.listName}`
+        : a.type === "suggest_substitute"
+          ? `${name(a.fromExerciseId)} → ${name(a.toExerciseId)}`
+          : a.type === "adjust_weights"
+            ? `${a.changes.length} target weight${a.changes.length === 1 ? "" : "s"}`
+            : `${a.routineName} on ${a.days.map((d) => DAY_SHORT[d]).join(", ")}`;
 
   const accept = async (thenEdit = false) => {
     setBusy(true);
@@ -57,56 +67,114 @@ export function ActionCard({ stored, onStatus }: { stored: StoredAction; onStatu
   };
 
   return (
-    <div className={cn("mt-3 overflow-hidden rounded-2xl border bg-surface-2", stored.status === "accepted" ? "border-[var(--accent-ink)]/40" : "border-line-strong")} data-testid="coach-action">
-      <button type="button" onClick={() => setOpen((o) => !o)} className="flex w-full items-center gap-3 p-3 text-left" aria-expanded={open}>
-        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-cyan-soft text-cyan"><Icon className="size-5" aria-hidden /></span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-xs font-semibold uppercase tracking-wider text-fg-2">{META[a.type].verb}</span>
-          <span className="block truncate font-semibold text-fg">{title}</span>
+    <div
+      className={cn(
+        "bg-surface-2 mt-3 overflow-hidden rounded-2xl border",
+        stored.status === "accepted" ? "border-[var(--accent-ink)]/40" : "border-line-strong",
+      )}
+      data-testid="coach-action"
+    >
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        className="flex w-full items-center gap-3 p-3 text-left"
+        aria-expanded={open}
+      >
+        <span className="bg-cyan-soft text-cyan grid size-10 shrink-0 place-items-center rounded-xl">
+          <Icon className="size-5" aria-hidden />
         </span>
-        <ChevronDown className={cn("size-4 shrink-0 text-fg-2 transition-transform", open && "rotate-180")} aria-hidden />
+        <span className="min-w-0 flex-1">
+          <span className="text-fg-2 block text-xs font-semibold tracking-wider uppercase">
+            {META[a.type].verb}
+          </span>
+          <span className="text-fg block truncate font-semibold">{title}</span>
+        </span>
+        <ChevronDown
+          className={cn("text-fg-2 size-4 shrink-0 transition-transform", open && "rotate-180")}
+          aria-hidden
+        />
       </button>
       {open ? (
-        <div className="border-t border-line px-3 py-2.5 text-sm">
+        <div className="border-line border-t px-3 py-2.5 text-sm">
           {a.type === "propose_routine" ? (
             <>
-              {a.description ? <p className="mb-2 text-fg-2">{a.description}</p> : null}
+              {a.description ? <p className="text-fg-2 mb-2">{a.description}</p> : null}
               <ol className="space-y-1.5">
                 {a.items.map((it, i) => (
                   <li key={i} className="flex justify-between gap-3">
-                    <span className="min-w-0 truncate text-fg">{i + 1}. {name(it.exerciseId)}</span>
-                    <span className="shrink-0 tabular text-fg-2">{it.sets} × {it.repMin === it.repMax ? it.repMin : `${it.repMin}–${it.repMax}`} · {formatDuration(it.restSec)}</span>
+                    <span className="text-fg min-w-0 truncate">
+                      {i + 1}. {name(it.exerciseId)}
+                    </span>
+                    <span className="tabular text-fg-2 shrink-0">
+                      {it.sets} ×{" "}
+                      {it.repMin === it.repMax ? it.repMin : `${it.repMin}–${it.repMax}`} ·{" "}
+                      {formatDuration(it.restSec)}
+                    </span>
                   </li>
                 ))}
               </ol>
             </>
           ) : a.type === "add_to_favourites" ? (
-            <ul className="space-y-1">{a.exerciseIds.map((id) => <li key={id} className="text-fg">{name(id)}</li>)}</ul>
+            <ul className="space-y-1">
+              {a.exerciseIds.map((id) => (
+                <li key={id} className="text-fg">
+                  {name(id)}
+                </li>
+              ))}
+            </ul>
           ) : a.type === "suggest_substitute" ? (
             <p className="text-fg-2">{a.reason}</p>
           ) : a.type === "adjust_weights" ? (
             <ul className="space-y-1.5">
               {a.changes.map((c) => (
                 <li key={c.exerciseId}>
-                  <span className="flex justify-between gap-3"><span className="text-fg">{name(c.exerciseId)}</span><span className="tabular font-semibold text-fg">{formatWeight(c.newWeightKg, settings.units)}</span></span>
+                  <span className="flex justify-between gap-3">
+                    <span className="text-fg">{name(c.exerciseId)}</span>
+                    <span className="tabular text-fg font-semibold">
+                      {formatWeight(c.newWeightKg, settings.units)}
+                    </span>
+                  </span>
                   <span className="text-fg-2">{c.reason}</span>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="text-fg-2">Sets the routine&apos;s days to {a.days.map((d) => DAY_SHORT[d]).join(", ")}.</p>
+            <p className="text-fg-2">
+              Sets the routine&apos;s days to {a.days.map((d) => DAY_SHORT[d]).join(", ")}.
+            </p>
           )}
         </div>
       ) : null}
-      <div className="flex flex-wrap items-center gap-2 border-t border-line p-2.5">
+      <div className="border-line flex flex-wrap items-center gap-2 border-t p-2.5">
         {stored.status === "pending" ? (
           <>
-            <Button size="sm" variant="primary" onClick={() => void accept()} disabled={busy} data-testid="coach-accept"><Check /> Accept</Button>
-            {a.type === "propose_routine" ? <Button size="sm" variant="secondary" onClick={() => void accept(true)} disabled={busy}>Edit</Button> : null}
-            <Button size="sm" variant="ghost" onClick={() => onStatus("dismissed")} disabled={busy}><X /> Dismiss</Button>
+            <Button
+              size="sm"
+              variant="primary"
+              onClick={() => void accept()}
+              disabled={busy}
+              data-testid="coach-accept"
+            >
+              <Check /> Accept
+            </Button>
+            {a.type === "propose_routine" ? (
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => void accept(true)}
+                disabled={busy}
+              >
+                Edit
+              </Button>
+            ) : null}
+            <Button size="sm" variant="ghost" onClick={() => onStatus("dismissed")} disabled={busy}>
+              <X /> Dismiss
+            </Button>
           </>
         ) : (
-          <p className="px-1 text-sm font-medium text-fg-2">{stored.status === "accepted" ? "Accepted" : "Dismissed"}</p>
+          <p className="text-fg-2 px-1 text-sm font-medium">
+            {stored.status === "accepted" ? "Accepted" : "Dismissed"}
+          </p>
         )}
       </div>
     </div>

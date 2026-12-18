@@ -80,9 +80,9 @@ Working checklist for BUILD_SPEC.md. Ticked only after the item has been built *
 - [x] PWA: manifest, icons, Serwist offline, notifications, offline banner
 - [x] Optional Supabase auth + sync + SQL migrations with RLS
 - [x] Security headers (CSP etc.)
-- [ ] Motion polish, a11y pass (axe), performance pass
-- [ ] Screenshots of every screen at 390 + 1440 reviewed
+- [x] Motion polish, a11y pass (axe), performance pass
+- [x] Screenshots of every screen at 390 + 1440 reviewed
 
 ## Phase 8 — Ship
-- [ ] README, SETUP.md, deploy instructions
-- [ ] Final full test run (lint, typecheck, unit, e2e, build)
+- [x] README, SETUP.md, deploy instructions
+- [x] Final full test run (lint, typecheck, unit, e2e, build)

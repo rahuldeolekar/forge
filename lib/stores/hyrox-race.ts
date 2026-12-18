@@ -24,7 +24,8 @@ export const useHyroxRace = create<HyroxRaceState>()(
       marks: [],
       includeRoxzone: true,
       division: "open-men",
-      start: (division, includeRoxzone) => set({ startedAt: Date.now(), marks: [], division, includeRoxzone }),
+      start: (division, includeRoxzone) =>
+        set({ startedAt: Date.now(), marks: [], division, includeRoxzone }),
       next: () => {
         if (get().startedAt) set({ marks: [...get().marks, Date.now()] });
       },

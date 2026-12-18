@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { balanceScore, bigLiftTrend, featuredLifts, trainingCalendar, weeklySetsByGroup } from "@/lib/progress";
+import {
+  balanceScore,
+  bigLiftTrend,
+  featuredLifts,
+  trainingCalendar,
+  weeklySetsByGroup,
+} from "@/lib/progress";
 import type { MuscleMap } from "@/lib/calc/volume";
 
 const DAY = 86_400_000;
@@ -9,13 +15,29 @@ const ex: Record<string, MuscleMap> = {
   squat: { primaryMuscles: ["quads", "glutes"], secondaryMuscles: ["adductors"] },
 };
 const now = new Date("2026-12-17T12:00:00").getTime();
-const set = (exerciseId: string, daysAgo: number, weight = 100, reps = 5, setType: "working" | "warmup" = "working", sessionId = `s${daysAgo}`) => ({
-  id: `${exerciseId}-${daysAgo}-${Math.random()}`, exerciseId, sessionId, setType, weight, reps, completedAt: now - daysAgo * DAY,
+const set = (
+  exerciseId: string,
+  daysAgo: number,
+  weight = 100,
+  reps = 5,
+  setType: "working" | "warmup" = "working",
+  sessionId = `s${daysAgo}`,
+) => ({
+  id: `${exerciseId}-${daysAgo}-${Math.random()}`,
+  exerciseId,
+  sessionId,
+  setType,
+  weight,
+  reps,
+  completedAt: now - daysAgo * DAY,
 });
 
 describe("progress aggregations", () => {
   it("counts weekly sets per group, secondary-only groups as half, skipping warm-ups", () => {
-    const rows = weeklySetsByGroup([set("bench", 0), set("bench", 0), set("bench", 0, 40, 10, "warmup")], ex);
+    const rows = weeklySetsByGroup(
+      [set("bench", 0), set("bench", 0), set("bench", 0, 40, 10, "warmup")],
+      ex,
+    );
     expect(rows).toHaveLength(1);
     expect(rows[0].Chest).toBe(2);
     expect(rows[0].Arms).toBe(1); // triceps secondary: 0.5 × 2
@@ -23,9 +45,15 @@ describe("progress aggregations", () => {
   });
 
   it("scores balance: 100 when push = pull and upper = lower", () => {
-    const even = balanceScore([set("bench", 1), set("row", 1), set("squat", 1), set("squat", 1)], ex);
+    const even = balanceScore(
+      [set("bench", 1), set("row", 1), set("squat", 1), set("squat", 1)],
+      ex,
+    );
     expect(even.score).toBe(100);
-    const lopsided = balanceScore([set("bench", 1), set("bench", 1), set("bench", 1), set("bench", 1)], ex);
+    const lopsided = balanceScore(
+      [set("bench", 1), set("bench", 1), set("bench", 1), set("bench", 1)],
+      ex,
+    );
     expect(lopsided.score).toBeLessThan(10);
   });
 
@@ -37,12 +65,21 @@ describe("progress aggregations", () => {
   });
 
   it("features classic barbell lifts first", () => {
-    const logs = [set("deadlift", 1), set("deadlift", 8), set("curl", 1), set("curl", 2), set("curl", 3)];
+    const logs = [
+      set("deadlift", 1),
+      set("deadlift", 8),
+      set("curl", 1),
+      set("curl", 2),
+      set("curl", 3),
+    ];
     expect(featuredLifts(logs)[0]).toBe("deadlift");
   });
 
   it("builds a 26-week calendar ending this week with intensity levels", () => {
-    const cols = trainingCalendar([{ id: "a", name: "Push", startedAt: now - 60 * 60_000, endedAt: now }], now);
+    const cols = trainingCalendar(
+      [{ id: "a", name: "Push", startedAt: now - 60 * 60_000, endedAt: now }],
+      now,
+    );
     expect(cols).toHaveLength(26);
     expect(cols.every((c) => c.length === 7)).toBe(true);
     const today = cols.flat().find((c) => c.sessions.length);

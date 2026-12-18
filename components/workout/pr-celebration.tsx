@@ -39,32 +39,48 @@ export function PRCelebration() {
           role="alert"
         >
           <motion.div
-            className="relative w-full max-w-sm rounded-[28px] border border-line-strong bg-surface-1 p-8 text-center shadow-2xl"
+            className="border-line-strong bg-surface-1 relative w-full max-w-sm rounded-[28px] border p-8 text-center shadow-2xl"
             initial={{ scale: 0.6, y: 30 }}
             animate={{ scale: 1, y: 0 }}
             transition={{ type: "spring", stiffness: 380, damping: 18 }}
           >
-            {!reduce ? SPARKS.map((i) => {
-              const a = (i / SPARKS.length) * Math.PI * 2;
-              return (
-                <motion.span
-                  key={i}
-                  aria-hidden
-                  className="absolute left-1/2 top-16 size-2 rounded-full"
-                  style={{ background: i % 3 === 0 ? "var(--cyan)" : i % 3 === 1 ? "var(--accent)" : "var(--heat-1)" }}
-                  initial={{ x: 0, y: 0, opacity: 1, scale: 1 }}
-                  animate={{ x: Math.cos(a) * 140, y: Math.sin(a) * 140, opacity: 0, scale: 0.4 }}
-                  transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
-                />
-              );
-            }) : null}
-            <div className="mx-auto grid size-20 place-items-center rounded-full bg-accent text-accent-fg accent-glow">
+            {!reduce
+              ? SPARKS.map((i) => {
+                  const a = (i / SPARKS.length) * Math.PI * 2;
+                  return (
+                    <motion.span
+                      key={i}
+                      aria-hidden
+                      className="absolute top-16 left-1/2 size-2 rounded-full"
+                      style={{
+                        background:
+                          i % 3 === 0
+                            ? "var(--cyan)"
+                            : i % 3 === 1
+                              ? "var(--accent)"
+                              : "var(--heat-1)",
+                      }}
+                      initial={{ x: 0, y: 0, opacity: 1, scale: 1 }}
+                      animate={{
+                        x: Math.cos(a) * 140,
+                        y: Math.sin(a) * 140,
+                        opacity: 0,
+                        scale: 0.4,
+                      }}
+                      transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
+                    />
+                  );
+                })
+              : null}
+            <div className="bg-accent text-accent-fg accent-glow mx-auto grid size-20 place-items-center rounded-full">
               <Trophy className="size-10" />
             </div>
-            <p className="mt-5 font-display text-4xl font-bold uppercase text-fg">New PR</p>
-            <p className="mt-1 text-fg-2">{e.name}</p>
-            <p className="mt-3 font-display text-2xl font-bold tabular text-accent-ink">{liveSetText(c.set, e, settings.units)}</p>
-            <p className="mt-2 text-sm text-fg-2">{c.prs.map((p) => PR_LABELS[p]).join(" · ")}</p>
+            <p className="font-display text-fg mt-5 text-4xl font-bold uppercase">New PR</p>
+            <p className="text-fg-2 mt-1">{e.name}</p>
+            <p className="font-display tabular text-accent-ink mt-3 text-2xl font-bold">
+              {liveSetText(c.set, e, settings.units)}
+            </p>
+            <p className="text-fg-2 mt-2 text-sm">{c.prs.map((p) => PR_LABELS[p]).join(" · ")}</p>
           </motion.div>
         </motion.div>
       ) : null}

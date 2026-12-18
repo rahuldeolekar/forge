@@ -52,7 +52,8 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function 
 
 const MotionLink = motion.create(Link);
 
-type LinkButtonProps = React.ComponentProps<typeof MotionLink> & VariantProps<typeof buttonVariants>;
+type LinkButtonProps = React.ComponentProps<typeof MotionLink> &
+  VariantProps<typeof buttonVariants>;
 
 export function LinkButton({ className, variant, size, ...props }: LinkButtonProps) {
   return (

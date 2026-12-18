@@ -5,10 +5,20 @@ const TABLE = "forge_records";
 
 /** Supabase implementation: magic-link auth plus one RLS-protected table (see supabase/migrations). */
 export function createSupabaseProvider(): SyncProvider {
-  const client = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
-    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: "forge:supabase-auth" },
-  });
-  const toUser = (u: { id: string; email?: string } | null | undefined): SyncUser | null => (u ? { id: u.id, email: u.email } : null);
+  const client = createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: true,
+        storageKey: "forge:supabase-auth",
+      },
+    },
+  );
+  const toUser = (u: { id: string; email?: string } | null | undefined): SyncUser | null =>
+    u ? { id: u.id, email: u.email } : null;
 
   return {
     name: "Supabase",
@@ -17,7 +27,10 @@ export function createSupabaseProvider(): SyncProvider {
       return toUser(data.session?.user);
     },
     async signIn(email) {
-      const { error } = await client.auth.signInWithOtp({ email, options: { emailRedirectTo: `${window.location.origin}/settings#sync` } });
+      const { error } = await client.auth.signInWithOtp({
+        email,
+        options: { emailRedirectTo: `${window.location.origin}/settings#sync` },
+      });
       if (error) throw new Error(error.message);
     },
     async signOut() {
@@ -25,7 +38,9 @@ export function createSupabaseProvider(): SyncProvider {
     },
     async push(rows: RemoteRow[]) {
       if (!rows.length) return;
-      const { error } = await client.from(TABLE).upsert(rows, { onConflict: "user_id,table_name,id" });
+      const { error } = await client
+        .from(TABLE)
+        .upsert(rows, { onConflict: "user_id,table_name,id" });
       if (error) throw new Error(error.message);
     },
     async pull(since) {

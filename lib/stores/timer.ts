@@ -35,7 +35,8 @@ export const useTimer = create<TimerState>()(
       tally: 0,
       finishedAt: null,
       setConfig: (config) => set({ config }),
-      save: (c) => set({ saved: [c, ...get().saved.filter((x) => x.name !== c.name)].slice(0, 20) }),
+      save: (c) =>
+        set({ saved: [c, ...get().saved.filter((x) => x.name !== c.name)].slice(0, 20) }),
       removeSaved: (name) => set({ saved: get().saved.filter((x) => x.name !== name) }),
       start: () => set({ startedAt: Date.now(), pausedAt: null, tally: 0, finishedAt: null }),
       pause: () => {
@@ -43,7 +44,8 @@ export const useTimer = create<TimerState>()(
       },
       resume: () => {
         const { startedAt, pausedAt } = get();
-        if (startedAt && pausedAt) set({ startedAt: startedAt + (Date.now() - pausedAt), pausedAt: null });
+        if (startedAt && pausedAt)
+          set({ startedAt: startedAt + (Date.now() - pausedAt), pausedAt: null });
       },
       reset: () => set({ startedAt: null, pausedAt: null, tally: 0, finishedAt: null }),
       tap: (d) => set({ tally: Math.max(0, get().tally + d) }),
@@ -53,7 +55,10 @@ export const useTimer = create<TimerState>()(
   ),
 );
 
-export function elapsedSec(s: Pick<TimerState, "startedAt" | "pausedAt" | "finishedAt">, now: number): number {
+export function elapsedSec(
+  s: Pick<TimerState, "startedAt" | "pausedAt" | "finishedAt">,
+  now: number,
+): number {
   if (!s.startedAt) return 0;
   const end = s.finishedAt ?? s.pausedAt ?? now;
   return (end - s.startedAt) / 1000;

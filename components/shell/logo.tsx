@@ -12,7 +12,9 @@ export function Wordmark() {
   return (
     <span className="flex items-center gap-2.5">
       <LogoMark />
-      <span className="font-display text-2xl font-extrabold uppercase tracking-wide text-fg">Forge</span>
+      <span className="font-display text-fg text-2xl font-extrabold tracking-wide uppercase">
+        Forge
+      </span>
     </span>
   );
 }

@@ -20,8 +20,16 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: "/icons/icon.svg", sizes: "any", type: "image/svg+xml" },
     ],
     shortcuts: [
-      { name: "Start workout", url: "/train", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
-      { name: "Log weight", url: "/body", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+      {
+        name: "Start workout",
+        url: "/train",
+        icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }],
+      },
+      {
+        name: "Log weight",
+        url: "/body",
+        icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }],
+      },
     ],
   };
 }

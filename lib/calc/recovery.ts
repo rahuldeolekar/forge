@@ -7,7 +7,10 @@ export const HALF_LIFE_SMALL_H = 36;
 /** Effective sets (after decay) that map to a load of 100. */
 export const LOAD_CAPACITY = 10;
 
-const SIZE = Object.fromEntries(MUSCLES.map((m) => [m.id, m.size])) as Record<MuscleId, "large" | "small">;
+const SIZE = Object.fromEntries(MUSCLES.map((m) => [m.id, m.size])) as Record<
+  MuscleId,
+  "large" | "small"
+>;
 
 export interface LoadSet {
   exerciseId: string;

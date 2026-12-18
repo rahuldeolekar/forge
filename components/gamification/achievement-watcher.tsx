@@ -16,8 +16,17 @@ import { BadgeIcon } from "./badge-icon";
  */
 export function AchievementWatcher() {
   const path = usePathname();
-  const unseen = useLiveQuery(async () => (await repos.achievements.all()).filter((a) => !a.seen).sort((a, b) => a.unlockedAt - b.unlockedAt), []);
-  const current = path.startsWith("/summary") || path.startsWith("/workout") || path.startsWith("/onboarding") ? undefined : unseen?.[0];
+  const unseen = useLiveQuery(
+    async () =>
+      (await repos.achievements.all())
+        .filter((a) => !a.seen)
+        .sort((a, b) => a.unlockedAt - b.unlockedAt),
+    [],
+  );
+  const current =
+    path.startsWith("/summary") || path.startsWith("/workout") || path.startsWith("/onboarding")
+      ? undefined
+      : unseen?.[0];
   const def = current ? ACHIEVEMENT_BY_KEY[current.key] : undefined;
 
   React.useEffect(() => {
@@ -55,13 +64,26 @@ export function AchievementWatcher() {
             transition={{ type: "spring", stiffness: 360, damping: 22 }}
             onClick={(e) => e.stopPropagation()}
           >
-            <p className="text-sm font-semibold uppercase tracking-[0.14em] text-accent-ink">Badge unlocked</p>
-            <motion.div className="mx-auto my-5 w-fit" initial={{ rotate: -25, scale: 0.4 }} animate={{ rotate: 0, scale: 1 }} transition={{ type: "spring", stiffness: 260, damping: 14, delay: 0.1 }}>
+            <p className="text-accent-ink text-sm font-semibold tracking-[0.14em] uppercase">
+              Badge unlocked
+            </p>
+            <motion.div
+              className="mx-auto my-5 w-fit"
+              initial={{ rotate: -25, scale: 0.4 }}
+              animate={{ rotate: 0, scale: 1 }}
+              transition={{ type: "spring", stiffness: 260, damping: 14, delay: 0.1 }}
+            >
               <BadgeIcon def={def} size={112} />
             </motion.div>
-            <h2 id="badge-title" className="font-display text-3xl font-bold uppercase text-fg">{def.title}</h2>
-            <p id="badge-desc" className="mt-1 text-fg-2">{def.description}</p>
-            <Button variant="primary" className="mt-6 w-full" onClick={dismiss} autoFocus>Nice</Button>
+            <h2 id="badge-title" className="font-display text-fg text-3xl font-bold uppercase">
+              {def.title}
+            </h2>
+            <p id="badge-desc" className="text-fg-2 mt-1">
+              {def.description}
+            </p>
+            <Button variant="primary" className="mt-6 w-full" onClick={dismiss} autoFocus>
+              Nice
+            </Button>
           </motion.div>
         </motion.div>
       ) : null}

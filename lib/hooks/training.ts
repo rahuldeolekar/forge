@@ -41,7 +41,18 @@ export function useTrainingSnapshot(windowDays = 60) {
     const info = Object.fromEntries(
       MUSCLES.map((m) => [m.id, { count: counts[m.id], lastTrained: lastTrained[m.id] }]),
     ) as Record<MuscleId, { count: number; lastTrained?: number }>;
-    return { loading: loading || sets === undefined, sets: s, counts, lastTrained, load, neglected, info, hasHistory, exercises: list, exerciseMap: map };
+    return {
+      loading: loading || sets === undefined,
+      sets: s,
+      counts,
+      lastTrained,
+      load,
+      neglected,
+      info,
+      hasHistory,
+      exercises: list,
+      exerciseMap: map,
+    };
   }, [sets, list, map, loading, now]);
 }
 

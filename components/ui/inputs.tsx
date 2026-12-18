@@ -5,15 +5,15 @@ import { Switch as RSwitch, Slider as RSlider, Label as RLabel } from "radix-ui"
 import { motion } from "motion/react";
 import { cn } from "@/lib/utils";
 
-export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>(function Input(
-  { className, ...props },
-  ref,
-) {
+export const Input = React.forwardRef<
+  HTMLInputElement,
+  React.InputHTMLAttributes<HTMLInputElement>
+>(function Input({ className, ...props }, ref) {
   return (
     <input
       ref={ref}
       className={cn(
-        "h-12 w-full rounded-2xl border border-line-strong bg-surface-2 px-4 text-[15px] text-fg placeholder:text-fg-3 focus-visible:border-transparent",
+        "border-line-strong bg-surface-2 text-fg placeholder:text-fg-3 h-12 w-full rounded-2xl border px-4 text-[15px] focus-visible:border-transparent",
         className,
       )}
       {...props}
@@ -21,48 +21,77 @@ export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttribute
   );
 });
 
-export const Textarea = React.forwardRef<HTMLTextAreaElement, React.TextareaHTMLAttributes<HTMLTextAreaElement>>(
-  function Textarea({ className, ...props }, ref) {
-    return (
-      <textarea
-        ref={ref}
-        className={cn(
-          "min-h-24 w-full rounded-2xl border border-line-strong bg-surface-2 px-4 py-3 text-[15px] text-fg placeholder:text-fg-3",
-          className,
-        )}
-        {...props}
-      />
-    );
-  },
-);
+export const Textarea = React.forwardRef<
+  HTMLTextAreaElement,
+  React.TextareaHTMLAttributes<HTMLTextAreaElement>
+>(function Textarea({ className, ...props }, ref) {
+  return (
+    <textarea
+      ref={ref}
+      className={cn(
+        "border-line-strong bg-surface-2 text-fg placeholder:text-fg-3 min-h-24 w-full rounded-2xl border px-4 py-3 text-[15px]",
+        className,
+      )}
+      {...props}
+    />
+  );
+});
 
 export function Label({ className, ...props }: React.ComponentProps<typeof RLabel.Root>) {
-  return <RLabel.Root className={cn("mb-1.5 block text-sm font-medium text-fg-2", className)} {...props} />;
+  return (
+    <RLabel.Root
+      className={cn("text-fg-2 mb-1.5 block text-sm font-medium", className)}
+      {...props}
+    />
+  );
 }
 
-export function Field({ label, htmlFor, hint, children }: { label: string; htmlFor?: string; hint?: string; children: React.ReactNode }) {
+export function Field({
+  label,
+  htmlFor,
+  hint,
+  children,
+}: {
+  label: string;
+  htmlFor?: string;
+  hint?: string;
+  children: React.ReactNode;
+}) {
   return (
     <div>
       <Label htmlFor={htmlFor}>{label}</Label>
       {children}
-      {hint ? <p className="mt-1 text-xs text-fg-3">{hint}</p> : null}
+      {hint ? <p className="text-fg-3 mt-1 text-xs">{hint}</p> : null}
     </div>
   );
 }
 
-export function NativeSelect({ className, children, ...props }: React.SelectHTMLAttributes<HTMLSelectElement>) {
+export function NativeSelect({
+  className,
+  children,
+  ...props
+}: React.SelectHTMLAttributes<HTMLSelectElement>) {
   return (
     <div className="relative">
       <select
         className={cn(
-          "h-12 w-full appearance-none rounded-2xl border border-line-strong bg-surface-2 pl-4 pr-10 text-[15px] text-fg",
+          "border-line-strong bg-surface-2 text-fg h-12 w-full appearance-none rounded-2xl border pr-10 pl-4 text-[15px]",
           className,
         )}
         {...props}
       >
         {children}
       </select>
-      <svg aria-hidden className="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-fg-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="m6 9 6 6 6-6" /></svg>
+      <svg
+        aria-hidden
+        className="text-fg-2 pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.2"
+      >
+        <path d="m6 9 6 6 6-6" />
+      </svg>
     </div>
   );
 }
@@ -71,7 +100,7 @@ export function Switch({ className, ...props }: React.ComponentProps<typeof RSwi
   return (
     <RSwitch.Root
       className={cn(
-        "relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full bg-surface-3 transition-colors data-[state=checked]:bg-accent",
+        "bg-surface-3 data-[state=checked]:bg-accent relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full transition-colors",
         className,
       )}
       {...props}
@@ -82,13 +111,25 @@ export function Switch({ className, ...props }: React.ComponentProps<typeof RSwi
 }
 
 export function SwitchRow({
-  id, label, description, checked, onCheckedChange,
-}: { id: string; label: string; description?: string; checked: boolean; onCheckedChange: (v: boolean) => void }) {
+  id,
+  label,
+  description,
+  checked,
+  onCheckedChange,
+}: {
+  id: string;
+  label: string;
+  description?: string;
+  checked: boolean;
+  onCheckedChange: (v: boolean) => void;
+}) {
   return (
     <div className="flex min-h-12 items-center justify-between gap-4 py-2">
       <div>
-        <label htmlFor={id} className="font-medium text-fg">{label}</label>
-        {description ? <p className="text-sm text-fg-2">{description}</p> : null}
+        <label htmlFor={id} className="text-fg font-medium">
+          {label}
+        </label>
+        {description ? <p className="text-fg-2 text-sm">{description}</p> : null}
       </div>
       <Switch id={id} checked={checked} onCheckedChange={onCheckedChange} />
     </div>
@@ -97,15 +138,18 @@ export function SwitchRow({
 
 export function Slider({ className, ...props }: React.ComponentProps<typeof RSlider.Root>) {
   return (
-    <RSlider.Root className={cn("relative flex h-8 w-full touch-none select-none items-center", className)} {...props}>
-      <RSlider.Track className="relative h-2 grow overflow-hidden rounded-full bg-surface-3">
-        <RSlider.Range className="absolute h-full rounded-full bg-accent" />
+    <RSlider.Root
+      className={cn("relative flex h-8 w-full touch-none items-center select-none", className)}
+      {...props}
+    >
+      <RSlider.Track className="bg-surface-3 relative h-2 grow overflow-hidden rounded-full">
+        <RSlider.Range className="bg-accent absolute h-full rounded-full" />
       </RSlider.Track>
       {(props.value ?? props.defaultValue ?? [0]).map((_, i) => (
         <RSlider.Thumb
           key={i}
           aria-label={props["aria-label"]}
-          className="block size-6 rounded-full border-2 border-accent bg-bg shadow-lg"
+          className="border-accent bg-bg block size-6 rounded-full border-2 shadow-lg"
         />
       ))}
     </RSlider.Root>
@@ -114,7 +158,13 @@ export function Slider({ className, ...props }: React.ComponentProps<typeof RSli
 
 /** Radio-group style segmented control with a sliding pill. */
 export function Segmented<T extends string>({
-  value, onChange, options, label, className, size = "md", id,
+  value,
+  onChange,
+  options,
+  label,
+  className,
+  size = "md",
+  id,
 }: {
   value: T;
   onChange: (v: T) => void;
@@ -126,7 +176,12 @@ export function Segmented<T extends string>({
 }) {
   const layoutId = React.useId();
   return (
-    <div role="radiogroup" aria-label={label} id={id} className={cn("inline-flex rounded-2xl bg-surface-2 p-1", className)}>
+    <div
+      role="radiogroup"
+      aria-label={label}
+      id={id}
+      className={cn("bg-surface-2 inline-flex rounded-2xl p-1", className)}
+    >
       {options.map((o) => {
         const active = o.value === value;
         return (
@@ -145,7 +200,7 @@ export function Segmented<T extends string>({
             {active ? (
               <motion.span
                 layoutId={layoutId}
-                className="absolute inset-0 rounded-xl bg-accent"
+                className="bg-accent absolute inset-0 rounded-xl"
                 transition={{ type: "spring", stiffness: 500, damping: 38 }}
               />
             ) : null}
@@ -158,7 +213,10 @@ export function Segmented<T extends string>({
 }
 
 export function Chip({
-  active, className, children, ...props
+  active,
+  className,
+  children,
+  ...props
 }: React.ButtonHTMLAttributes<HTMLButtonElement> & { active?: boolean }) {
   return (
     <button
@@ -166,7 +224,9 @@ export function Chip({
       aria-pressed={active}
       className={cn(
         "inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition-colors",
-        active ? "border-transparent bg-accent text-accent-fg" : "border-line-strong bg-surface-2 text-fg-2 hover:text-fg",
+        active
+          ? "bg-accent text-accent-fg border-transparent"
+          : "border-line-strong bg-surface-2 text-fg-2 hover:text-fg",
         className,
       )}
       {...props}

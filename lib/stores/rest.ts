@@ -24,7 +24,8 @@ export const useRest = create<RestState>()(
       duration: 0,
       label: "",
       finishedAt: null,
-      start: (sec, label = "Rest") => set({ endsAt: Date.now() + sec * 1000, duration: sec, label, finishedAt: null }),
+      start: (sec, label = "Rest") =>
+        set({ endsAt: Date.now() + sec * 1000, duration: sec, label, finishedAt: null }),
       adjust: (d) => {
         const { endsAt, duration } = get();
         if (!endsAt) return;

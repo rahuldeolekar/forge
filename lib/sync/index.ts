@@ -7,8 +7,18 @@ import type { z } from "zod";
 import { getDb, SYNC_TABLES, type SyncTable } from "@/lib/db/db";
 import { repos } from "@/lib/db/repos";
 import {
-  achievementSchema, bodyMetricSchema, chatMessageSchema, chatThreadSchema, exerciseSchema, favouriteListSchema,
-  hyroxSimulationSchema, programSchema, routineSchema, sessionSchema, setLogSchema, settingsSchema,
+  achievementSchema,
+  bodyMetricSchema,
+  chatMessageSchema,
+  chatThreadSchema,
+  exerciseSchema,
+  favouriteListSchema,
+  hyroxSimulationSchema,
+  programSchema,
+  routineSchema,
+  sessionSchema,
+  setLogSchema,
+  settingsSchema,
 } from "@/lib/schemas";
 
 export type RemoteTable = SyncTable | "settings";
@@ -77,16 +87,31 @@ export async function collectChanges(since: number): Promise<RemoteRow[]> {
   for (const t of SYNC_TABLES) {
     const changed = await db.table(t).where("updatedAt").above(Math.max(0, since)).toArray();
     for (const r of changed as { id: string; updatedAt: number; deletedAt?: number }[]) {
-      rows.push({ table_name: t, id: r.id, data: r, updated_at: r.updatedAt, deleted_at: r.deletedAt ?? null });
+      rows.push({
+        table_name: t,
+        id: r.id,
+        data: r,
+        updated_at: r.updatedAt,
+        deleted_at: r.deletedAt ?? null,
+      });
     }
   }
   const settings = await repos.settings.get();
-  if (settings.updatedAt > since) rows.push({ table_name: "settings", id: "settings", data: settings, updated_at: settings.updatedAt, deleted_at: null });
+  if (settings.updatedAt > since)
+    rows.push({
+      table_name: "settings",
+      id: "settings",
+      data: settings,
+      updated_at: settings.updatedAt,
+      deleted_at: null,
+    });
   return rows;
 }
 
 /** Last-write-wins merge of remote rows into IndexedDB. Invalid rows are skipped, never trusted. */
-export async function mergeRemote(rows: RemoteRow[]): Promise<{ applied: number; skipped: number }> {
+export async function mergeRemote(
+  rows: RemoteRow[],
+): Promise<{ applied: number; skipped: number }> {
   const db = getDb();
   let applied = 0;
   let skipped = 0;

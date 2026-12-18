@@ -27,7 +27,13 @@ const bodySchema = z.object({
     .max(24),
   context: z.record(z.string(), z.unknown()),
   customExercises: z
-    .array(z.object({ id: z.string().max(120), name: z.string().max(80), primaryMuscles: z.array(z.string()).max(10) }))
+    .array(
+      z.object({
+        id: z.string().max(120),
+        name: z.string().max(80),
+        primaryMuscles: z.array(z.string()).max(10),
+      }),
+    )
     .max(200)
     .default([]),
 });
@@ -46,13 +52,21 @@ function checkLimits(key: string): { ok: true } | { ok: false; code: string; mes
   const now = Date.now();
   const recent = (minuteHits.get(key) ?? []).filter((t) => now - t < 60_000);
   if (recent.length >= PER_MINUTE) {
-    return { ok: false, code: "rate_limited", message: "That's a lot of questions at once. Give it a minute and try again." };
+    return {
+      ok: false,
+      code: "rate_limited",
+      message: "That's a lot of questions at once. Give it a minute and try again.",
+    };
   }
   const day = new Date(now).toISOString().slice(0, 10);
   const d = dailyHits.get(key);
   const used = d && d.day === day ? d.n : 0;
   if (used >= DAILY_LIMIT) {
-    return { ok: false, code: "daily_limit", message: `You've reached today's ${DAILY_LIMIT}-message coach limit. The offline coach is still here, and the limit resets tomorrow.` };
+    return {
+      ok: false,
+      code: "daily_limit",
+      message: `You've reached today's ${DAILY_LIMIT}-message coach limit. The offline coach is still here, and the limit resets tomorrow.`,
+    };
   }
   recent.push(now);
   minuteHits.set(key, recent);
@@ -66,16 +80,41 @@ function checkLimits(key: string): { ok: true } | { ok: false; code: string; mes
 /* ---------------- Helpers ---------------- */
 
 const json = (data: unknown, status = 200) =>
-  new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
+  new Response(JSON.stringify(data), {
+    status,
+    headers: { "content-type": "application/json", "cache-control": "no-store" },
+  });
 
 function friendlyError(e: unknown): { code: string; message: string } {
-  if (e instanceof Anthropic.AuthenticationError) return { code: "bad_key", message: "The coach's API key was rejected. Check ANTHROPIC_API_KEY on the server." };
-  if (e instanceof Anthropic.PermissionDeniedError) return { code: "forbidden", message: "This API key can't use the coach model. Check the key's workspace and model access." };
-  if (e instanceof Anthropic.RateLimitError) return { code: "upstream_busy", message: "The coach is busy right now. Try again in a moment." };
-  if (e instanceof Anthropic.APIConnectionError) return { code: "unreachable", message: "Couldn't reach the coach service. Check your connection and try again." };
+  if (e instanceof Anthropic.AuthenticationError)
+    return {
+      code: "bad_key",
+      message: "The coach's API key was rejected. Check ANTHROPIC_API_KEY on the server.",
+    };
+  if (e instanceof Anthropic.PermissionDeniedError)
+    return {
+      code: "forbidden",
+      message:
+        "This API key can't use the coach model. Check the key's workspace and model access.",
+    };
+  if (e instanceof Anthropic.RateLimitError)
+    return {
+      code: "upstream_busy",
+      message: "The coach is busy right now. Try again in a moment.",
+    };
+  if (e instanceof Anthropic.APIConnectionError)
+    return {
+      code: "unreachable",
+      message: "Couldn't reach the coach service. Check your connection and try again.",
+    };
   if (e instanceof Anthropic.APIError) {
-    if (e.status === 529 || (e.status ?? 0) >= 500) return { code: "upstream_error", message: "The coach service had a hiccup. Try again in a moment." };
-    if (e.status === 400) return { code: "bad_request", message: "The coach couldn't process that request." };
+    if (e.status === 529 || (e.status ?? 0) >= 500)
+      return {
+        code: "upstream_error",
+        message: "The coach service had a hiccup. Try again in a moment.",
+      };
+    if (e.status === 400)
+      return { code: "bad_request", message: "The coach couldn't process that request." };
   }
   return { code: "unknown", message: "Something went wrong with the coach. Try again." };
 }
@@ -86,10 +125,14 @@ export async function GET() {
 
 export async function POST(req: Request) {
   if (!process.env.ANTHROPIC_API_KEY) {
-    return json({ type: "error", code: "no_key", message: "The AI coach isn't set up on this server." }, 503);
+    return json(
+      { type: "error", code: "no_key", message: "The AI coach isn't set up on this server." },
+      503,
+    );
   }
   const raw = await req.text();
-  if (raw.length > 200_000) return json({ type: "error", code: "too_large", message: "That request is too large." }, 413);
+  if (raw.length > 200_000)
+    return json({ type: "error", code: "too_large", message: "That request is too large." }, 413);
   let parsed: z.infer<typeof bodySchema>;
   try {
     parsed = bodySchema.parse(JSON.parse(raw));
@@ -109,11 +152,18 @@ export async function POST(req: Request) {
   const history = parsed.messages.slice(-20);
   if (history[0]?.role !== "user") history.shift();
   const last = history.at(-1);
-  if (!last || last.role !== "user") return json({ type: "error", code: "invalid", message: "The last message must be from you." }, 400);
+  if (!last || last.role !== "user")
+    return json(
+      { type: "error", code: "invalid", message: "The last message must be from you." },
+      400,
+    );
   const contextBlock = `<training_context>\n${JSON.stringify(parsed.context)}\n</training_context>${customList}`;
   const messages: Anthropic.Beta.Messages.BetaMessageParam[] = history.map((m, i) =>
     i === history.length - 1
-      ? { role: "user", content: `${contextBlock}\n\n${parsed.mode === "note" ? NOTE_INSTRUCTION : m.content}` }
+      ? {
+          role: "user",
+          content: `${contextBlock}\n\n${parsed.mode === "note" ? NOTE_INSTRUCTION : m.content}`,
+        }
       : { role: m.role, content: m.content },
   );
 
@@ -137,7 +187,10 @@ export async function POST(req: Request) {
               ...(parsed.mode === "note"
                 ? {}
                 : {
-                    tools: COACH_TOOLS.map((t) => ({ ...t, eager_input_streaming: true })) as unknown as Anthropic.Beta.Messages.BetaToolUnion[],
+                    tools: COACH_TOOLS.map((t) => ({
+                      ...t,
+                      eager_input_streaming: true,
+                    })) as unknown as Anthropic.Beta.Messages.BetaToolUnion[],
                     tool_choice: { type: "auto" as const },
                   }),
               messages,
@@ -152,10 +205,17 @@ export async function POST(req: Request) {
           const final = await s.finalMessage();
 
           if (final.stop_reason === "refusal") {
-            send({ type: "error", code: "refusal", message: "The coach can't help with that one. Try asking about your training in another way." });
+            send({
+              type: "error",
+              code: "refusal",
+              message:
+                "The coach can't help with that one. Try asking about your training in another way.",
+            });
             break;
           }
-          const toolUses = final.content.filter((b): b is Anthropic.Beta.Messages.BetaToolUseBlock => b.type === "tool_use");
+          const toolUses = final.content.filter(
+            (b): b is Anthropic.Beta.Messages.BetaToolUseBlock => b.type === "tool_use",
+          );
           // Only a clean tool_use stop runs tools: a tool input cut off by max_tokens may still parse.
           if (final.stop_reason !== "tool_use" || toolUses.length === 0) break;
 
@@ -163,25 +223,47 @@ export async function POST(req: Request) {
           for (const tu of toolUses) {
             const check = coachActionSchema.safeParse({ ...(tu.input as object), type: tu.name });
             if (!check.success) {
-              results.push({ type: "tool_result", tool_use_id: tu.id, is_error: true, content: `INVALID_INPUT: ${check.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ")}` });
+              results.push({
+                type: "tool_result",
+                tool_use_id: tu.id,
+                is_error: true,
+                content: `INVALID_INPUT: ${check.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ")}`,
+              });
               continue;
             }
             const a = check.data;
             const ids =
-              a.type === "propose_routine" ? a.items.map((i) => i.exerciseId)
-              : a.type === "add_to_favourites" ? a.exerciseIds
-              : a.type === "suggest_substitute" ? [a.fromExerciseId, a.toExerciseId]
-              : a.type === "adjust_weights" ? a.changes.map((c) => c.exerciseId)
-              : [];
+              a.type === "propose_routine"
+                ? a.items.map((i) => i.exerciseId)
+                : a.type === "add_to_favourites"
+                  ? a.exerciseIds
+                  : a.type === "suggest_substitute"
+                    ? [a.fromExerciseId, a.toExerciseId]
+                    : a.type === "adjust_weights"
+                      ? a.changes.map((c) => c.exerciseId)
+                      : [];
             const unknown = ids.filter((id) => !knownIds.has(id));
             if (unknown.length) {
-              results.push({ type: "tool_result", tool_use_id: tu.id, is_error: true, content: `UNKNOWN_EXERCISE_IDS: ${unknown.join(", ")}. Use ids from the catalogue only.` });
+              results.push({
+                type: "tool_result",
+                tool_use_id: tu.id,
+                is_error: true,
+                content: `UNKNOWN_EXERCISE_IDS: ${unknown.join(", ")}. Use ids from the catalogue only.`,
+              });
               continue;
             }
             send({ type: "action", action: a });
-            results.push({ type: "tool_result", tool_use_id: tu.id, content: "Shown to the athlete as a proposal card. They will preview and accept or edit it; don't repeat its contents." });
+            results.push({
+              type: "tool_result",
+              tool_use_id: tu.id,
+              content:
+                "Shown to the athlete as a proposal card. They will preview and accept or edit it; don't repeat its contents.",
+            });
           }
-          messages.push({ role: "assistant", content: final.content as Anthropic.Beta.Messages.BetaContentBlockParam[] });
+          messages.push({
+            role: "assistant",
+            content: final.content as Anthropic.Beta.Messages.BetaContentBlockParam[],
+          });
           messages.push({ role: "user", content: results });
         }
         send({ type: "done" });
@@ -198,6 +280,10 @@ export async function POST(req: Request) {
   });
 
   return new Response(stream, {
-    headers: { "content-type": "application/x-ndjson; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" },
+    headers: {
+      "content-type": "application/x-ndjson; charset=utf-8",
+      "cache-control": "no-store",
+      "x-content-type-options": "nosniff",
+    },
   });
 }

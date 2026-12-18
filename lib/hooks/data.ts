@@ -22,7 +22,7 @@ export function useExercises() {
 }
 
 export function useRoutines() {
-  return useLiveQuery(() => repos.routines.all(), []) ;
+  return useLiveQuery(() => repos.routines.all(), []);
 }
 
 export function usePrograms() {
@@ -30,11 +30,17 @@ export function usePrograms() {
 }
 
 export function useFavouriteLists() {
-  return useLiveQuery(async () => (await repos.favouriteLists.all()).sort((a, b) => a.createdAt - b.createdAt), []);
+  return useLiveQuery(
+    async () => (await repos.favouriteLists.all()).sort((a, b) => a.createdAt - b.createdAt),
+    [],
+  );
 }
 
 export function useCompletedSessions(from = 0) {
-  return useLiveQuery(async () => (await repos.sessions.completed(from)).sort((a, b) => b.startedAt - a.startedAt), [from]);
+  return useLiveQuery(
+    async () => (await repos.sessions.completed(from)).sort((a, b) => b.startedAt - a.startedAt),
+    [from],
+  );
 }
 
 export function useSetLogsSince(from: number) {

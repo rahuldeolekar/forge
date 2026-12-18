@@ -21,7 +21,12 @@ export function calculatePlates(
 ): PlateResult {
   const perSide: number[] = [];
   if (target <= barWeight) {
-    return { perSide, achieved: barWeight, remainder: Math.max(0, target - barWeight), exact: target === barWeight };
+    return {
+      perSide,
+      achieved: barWeight,
+      remainder: Math.max(0, target - barWeight),
+      exact: target === barWeight,
+    };
   }
   let remaining = Math.round(((target - barWeight) / 2) * 1000) / 1000;
   const plates = [...available].sort((a, b) => b - a);
@@ -42,5 +47,10 @@ export function calculatePlates(
     }
   }
   const achieved = barWeight + perSide.reduce((s, p) => s + p, 0) * 2;
-  return { perSide, achieved, remainder: Math.round((target - achieved) * 1000) / 1000, exact: Math.abs(target - achieved) < 1e-6 };
+  return {
+    perSide,
+    achieved,
+    remainder: Math.round((target - achieved) * 1000) / 1000,
+    exact: Math.abs(target - achieved) < 1e-6,
+  };
 }

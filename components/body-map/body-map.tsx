@@ -407,23 +407,37 @@ export function MuscleMini({
 
 function pathBBox(d: string) {
   const nums = (d.match(/-?\d*\.?\d+/g) ?? []).map(Number);
-  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  let x0 = Infinity,
+    y0 = Infinity,
+    x1 = -Infinity,
+    y1 = -Infinity;
   for (let i = 0; i + 1 < nums.length; i += 2) {
-    x0 = Math.min(x0, nums[i]); x1 = Math.max(x1, nums[i]);
-    y0 = Math.min(y0, nums[i + 1]); y1 = Math.max(y1, nums[i + 1]);
+    x0 = Math.min(x0, nums[i]);
+    x1 = Math.max(x1, nums[i]);
+    y0 = Math.min(y0, nums[i + 1]);
+    y1 = Math.max(y1, nums[i + 1]);
   }
   return { x0, y0, x1, y1 };
 }
 
 /** Square viewBox framing the given muscles in one view (both sides), with padding. */
 function framedViewBox(muscles: MuscleId[], view: BodyView): string {
-  const regions = (view === "front" ? FRONT_REGIONS : BACK_REGIONS).filter((r) => muscles.includes(r.muscle));
+  const regions = (view === "front" ? FRONT_REGIONS : BACK_REGIONS).filter((r) =>
+    muscles.includes(r.muscle),
+  );
   if (!regions.length) return `0 0 ${VIEWBOX.w} ${VIEWBOX.h}`;
-  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-  for (const r of regions) for (const d of r.shapes) {
-    const b = pathBBox(d);
-    x0 = Math.min(x0, b.x0); y0 = Math.min(y0, b.y0); x1 = Math.max(x1, b.x1); y1 = Math.max(y1, b.y1);
-  }
+  let x0 = Infinity,
+    y0 = Infinity,
+    x1 = -Infinity,
+    y1 = -Infinity;
+  for (const r of regions)
+    for (const d of r.shapes) {
+      const b = pathBBox(d);
+      x0 = Math.min(x0, b.x0);
+      y0 = Math.min(y0, b.y0);
+      x1 = Math.max(x1, b.x1);
+      y1 = Math.max(y1, b.y1);
+    }
   const size = Math.max(x1 - x0, y1 - y0, 44) + 22;
   const cx = (x0 + x1) / 2;
   const cy = (y0 + y1) / 2;
@@ -431,7 +445,15 @@ function framedViewBox(muscles: MuscleId[], view: BodyView): string {
 }
 
 /** Small square thumbnail zoomed onto an exercise's primary muscles. Decorative. */
-export function MuscleThumb({ primary, secondary = [], className }: { primary: MuscleId[]; secondary?: MuscleId[]; className?: string }) {
+export function MuscleThumb({
+  primary,
+  secondary = [],
+  className,
+}: {
+  primary: MuscleId[];
+  secondary?: MuscleId[];
+  className?: string;
+}) {
   const frontHits = FRONT_REGIONS.filter((r) => primary.includes(r.muscle)).length;
   const backHits = BACK_REGIONS.filter((r) => primary.includes(r.muscle)).length;
   const view: BodyView = backHits > frontHits ? "back" : "front";
@@ -439,7 +461,12 @@ export function MuscleThumb({ primary, secondary = [], className }: { primary: M
   const p = new Set(primary);
   const s = new Set(secondary);
   return (
-    <svg viewBox={framedViewBox(primary, view)} className={className} aria-hidden preserveAspectRatio="xMidYMid meet">
+    <svg
+      viewBox={framedViewBox(primary, view)}
+      className={className}
+      aria-hidden
+      preserveAspectRatio="xMidYMid meet"
+    >
       <g fill="var(--body-silhouette)">
         <path d={SILHOUETTE_HALF} />
         <path d={SIL_RIGHT} />
@@ -451,7 +478,13 @@ export function MuscleThumb({ primary, secondary = [], className }: { primary: M
             <path
               key={i}
               d={d}
-              fill={p.has(muscle) ? "var(--accent)" : s.has(muscle) ? "color-mix(in oklab, var(--accent) 35%, var(--body-base))" : "var(--body-base)"}
+              fill={
+                p.has(muscle)
+                  ? "var(--accent)"
+                  : s.has(muscle)
+                    ? "color-mix(in oklab, var(--accent) 35%, var(--body-base))"
+                    : "var(--body-base)"
+              }
               stroke="var(--body-line)"
               strokeWidth="0.8"
             />

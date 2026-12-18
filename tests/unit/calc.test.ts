@@ -1,20 +1,55 @@
 import { describe, expect, it } from "vitest";
 import { epley1RM, weightForReps } from "@/lib/calc/e1rm";
 import {
-  setVolume, totalVolume, volumeByExercise, volumeByMuscle, setsByMuscle, startOfWeek, weeklyVolume, isWorkingSet,
+  setVolume,
+  totalVolume,
+  volumeByExercise,
+  volumeByMuscle,
+  setsByMuscle,
+  startOfWeek,
+  weeklyVolume,
+  isWorkingSet,
 } from "@/lib/calc/volume";
 import { detectSetPRs, computeRecords, type PRSet } from "@/lib/calc/prs";
 import {
-  muscleLoad, rpeFactor, decay, loadBand, neglectedMuscles, lastTrainedByMuscle, heatColour,
+  muscleLoad,
+  rpeFactor,
+  decay,
+  loadBand,
+  neglectedMuscles,
+  lastTrainedByMuscle,
+  heatColour,
 } from "@/lib/calc/recovery";
 import { estimateCalories, estimateSessionCalories } from "@/lib/calc/calories";
 import { calculatePlates } from "@/lib/calc/plates";
 import { suggestProgression } from "@/lib/calc/progression";
 import { weeklyStreak, consistencyLevel, weeksMetCount, sessionsPerWeek } from "@/lib/calc/streaks";
-import { pacePerUnit, speedKmh, formatPace, heartRateZones, zoneFor, estimatedMaxHr } from "@/lib/calc/cardio";
-import { kgToLb, lbToKg, roundTo, displayWeight, toKg, formatWeight, kmToMi } from "@/lib/calc/units";
 import {
-  formatDuration, formatMs, formatMinutes, compactNumber, relativeDays, mondayIndex, isoDate, greeting,
+  pacePerUnit,
+  speedKmh,
+  formatPace,
+  heartRateZones,
+  zoneFor,
+  estimatedMaxHr,
+} from "@/lib/calc/cardio";
+import {
+  kgToLb,
+  lbToKg,
+  roundTo,
+  displayWeight,
+  toKg,
+  formatWeight,
+  kmToMi,
+} from "@/lib/calc/units";
+import {
+  formatDuration,
+  formatMs,
+  formatMinutes,
+  compactNumber,
+  relativeDays,
+  mondayIndex,
+  isoDate,
+  greeting,
 } from "@/lib/calc/format";
 import { estimateRoutineSeconds, setWorkSeconds } from "@/lib/calc/duration";
 
@@ -68,14 +103,29 @@ describe("volume", () => {
     const wed = new Date(2026, 0, 7, 15).getTime(); // Wed 7 Jan 2026
     expect(new Date(startOfWeek(wed, 1)).getDate()).toBe(5);
     expect(new Date(startOfWeek(wed, 0)).getDate()).toBe(4);
-    const wv = weeklyVolume([{ exerciseId: "x", weight: 10, reps: 10, setType: "working", completedAt: wed }]);
+    const wv = weeklyVolume([
+      { exerciseId: "x", weight: 10, reps: 10, setType: "working", completedAt: wed },
+    ]);
     expect(wv.get(startOfWeek(wed))).toBe(100);
   });
 });
 
 describe("PR detection", () => {
-  const mk = (id: string, weight: number, reps: number, t: number, extra: Partial<PRSet> = {}): PRSet => ({
-    id, sessionId: `s${t}`, exerciseId: "bench", weight, reps, setType: "working", completedAt: t, ...extra,
+  const mk = (
+    id: string,
+    weight: number,
+    reps: number,
+    t: number,
+    extra: Partial<PRSet> = {},
+  ): PRSet => ({
+    id,
+    sessionId: `s${t}`,
+    exerciseId: "bench",
+    weight,
+    reps,
+    setType: "working",
+    completedAt: t,
+    ...extra,
   });
   const history = [mk("a", 60, 8, 1), mk("b", 62.5, 5, 2), mk("c", 60, 6, 3)];
 
@@ -95,14 +145,21 @@ describe("PR detection", () => {
   });
   it("no PR for an equal set", () => expect(detectSetPRs(mk("n", 60, 8, 9), history)).toEqual([]));
   it("detects session volume PR", () =>
-    expect(detectSetPRs(mk("n", 50, 5, 9), history, { sessionVolumeSoFar: 2000, bestPriorSessionVolume: 1500 })).toEqual(["volume"]));
+    expect(
+      detectSetPRs(mk("n", 50, 5, 9), history, {
+        sessionVolumeSoFar: 2000,
+        bestPriorSessionVolume: 1500,
+      }),
+    ).toEqual(["volume"]));
   it("bodyweight reps PR", () => {
     const h = [mk("a", 0, 10, 1), mk("b", 0, 12, 2)];
     expect(detectSetPRs(mk("n", 0, 13, 9), h)).toEqual(["reps"]);
   });
   it("fastest pace PR for comparable distances only", () => {
     const h = [mk("a", 0, 0, 1, { distanceM: 5000, durationSec: 1500 })];
-    expect(detectSetPRs(mk("n", 0, 0, 9, { distanceM: 5000, durationSec: 1450 }), h)).toEqual(["fastest"]);
+    expect(detectSetPRs(mk("n", 0, 0, 9, { distanceM: 5000, durationSec: 1450 }), h)).toEqual([
+      "fastest",
+    ]);
     expect(detectSetPRs(mk("n", 0, 0, 9, { distanceM: 1000, durationSec: 200 }), h)).toEqual([]);
   });
   it("timed hold PR", () => {
@@ -110,7 +167,12 @@ describe("PR detection", () => {
     expect(detectSetPRs(mk("n", 0, 0, 9, { durationSec: 60 }), h)).toEqual(["reps"]);
   });
   it("computes records", () => {
-    const recs = computeRecords([...history, mk("w", 20, 10, 4, { setType: "warmup" }), mk("bw", 0, 15, 5), mk("run", 0, 0, 6, { distanceM: 1000, durationSec: 240 })]);
+    const recs = computeRecords([
+      ...history,
+      mk("w", 20, 10, 4, { setType: "warmup" }),
+      mk("bw", 0, 15, 5),
+      mk("run", 0, 0, 6, { distanceM: 1000, durationSec: 240 }),
+    ]);
     const by = Object.fromEntries(recs.map((r) => [r.type, r]));
     expect(by.heaviest.value).toBe(62.5);
     expect(by.e1rm.value).toBeCloseTo(76, 1);
@@ -137,19 +199,34 @@ describe("recovery / training load", () => {
     expect(decay(-1, 48)).toBe(1);
   });
   it("loads muscles with primary/secondary weighting and decay", () => {
-    const sets = Array.from({ length: 5 }, () => ({ exerciseId: "squat", setType: "working", completedAt: now }));
+    const sets = Array.from({ length: 5 }, () => ({
+      exerciseId: "squat",
+      setType: "working",
+      completedAt: now,
+    }));
     const load = muscleLoad(sets, ex, now);
     expect(load.quads).toBe(50);
     expect(load.glutes).toBe(25);
     expect(load.biceps).toBe(0);
     const later = muscleLoad(sets, ex, now + 48 * H);
     expect(later.quads).toBe(25);
-    const small = muscleLoad([{ exerciseId: "curl", setType: "working", completedAt: now }], ex, now + 36 * H);
+    const small = muscleLoad(
+      [{ exerciseId: "curl", setType: "working", completedAt: now }],
+      ex,
+      now + 36 * H,
+    );
     expect(small.biceps).toBe(5);
   });
   it("caps at 100 and ignores warm-ups/unknown", () => {
-    const sets = Array.from({ length: 30 }, () => ({ exerciseId: "squat", setType: "working", completedAt: now }));
-    sets.push({ exerciseId: "squat", setType: "warmup", completedAt: now }, { exerciseId: "nope", setType: "working", completedAt: now });
+    const sets = Array.from({ length: 30 }, () => ({
+      exerciseId: "squat",
+      setType: "working",
+      completedAt: now,
+    }));
+    sets.push(
+      { exerciseId: "squat", setType: "warmup", completedAt: now },
+      { exerciseId: "nope", setType: "working", completedAt: now },
+    );
     expect(muscleLoad(sets, ex, now).quads).toBe(100);
   });
   it("bands, neglect, last trained, colours", () => {
@@ -158,7 +235,12 @@ describe("recovery / training load", () => {
     expect(loadBand(50)).toBe("moderate");
     expect(loadBand(90)).toBe("high");
     const lt = lastTrainedByMuscle(
-      [{ exerciseId: "squat", completedAt: now - D, setType: "working" }, { exerciseId: "squat", completedAt: now - 2 * D, setType: "working" }, { exerciseId: "x", completedAt: now, setType: "working" }, { exerciseId: "curl", completedAt: now, setType: "warmup" }],
+      [
+        { exerciseId: "squat", completedAt: now - D, setType: "working" },
+        { exerciseId: "squat", completedAt: now - 2 * D, setType: "working" },
+        { exerciseId: "x", completedAt: now, setType: "working" },
+        { exerciseId: "curl", completedAt: now, setType: "warmup" },
+      ],
       ex,
     );
     expect(lt.quads).toBe(now - D);
@@ -179,7 +261,16 @@ describe("calories", () => {
     expect(estimateCalories(0, 80, 3600)).toBe(0);
   });
   it("session weighted MET", () => {
-    expect(estimateSessionCalories([{ met: 6, sets: 2 }, { met: 3, sets: 2 }], 80, 3600)).toBe(360);
+    expect(
+      estimateSessionCalories(
+        [
+          { met: 6, sets: 2 },
+          { met: 3, sets: 2 },
+        ],
+        80,
+        3600,
+      ),
+    ).toBe(360);
     expect(estimateSessionCalories([], 80, 3600)).toBe(0);
   });
 });
@@ -212,15 +303,29 @@ describe("plate calculator", () => {
 describe("progression", () => {
   const s = (weight: number, reps: number, setType = "working") => ({ weight, reps, setType });
   it("increases when all sets hit the top", () => {
-    expect(suggestProgression([[s(60, 8), s(60, 8), s(60, 8)]], 6, 8, "upper")).toMatchObject({ kind: "increase", weight: 62.5 });
-    expect(suggestProgression([[s(100, 8)]], 6, 8, "lower")).toMatchObject({ kind: "increase", weight: 105 });
+    expect(suggestProgression([[s(60, 8), s(60, 8), s(60, 8)]], 6, 8, "upper")).toMatchObject({
+      kind: "increase",
+      weight: 62.5,
+    });
+    expect(suggestProgression([[s(100, 8)]], 6, 8, "lower")).toMatchObject({
+      kind: "increase",
+      weight: 105,
+    });
   });
   it("holds after one short session", () =>
-    expect(suggestProgression([[s(60, 5), s(60, 6)]], 6, 8, "upper")).toMatchObject({ kind: "hold", weight: 60 }));
+    expect(suggestProgression([[s(60, 5), s(60, 6)]], 6, 8, "upper")).toMatchObject({
+      kind: "hold",
+      weight: 60,
+    }));
   it("deloads 10% after two short sessions", () =>
-    expect(suggestProgression([[s(100, 4)], [s(100, 5)]], 6, 8, "lower")).toMatchObject({ kind: "deload", weight: 90 }));
+    expect(suggestProgression([[s(100, 4)], [s(100, 5)]], 6, 8, "lower")).toMatchObject({
+      kind: "deload",
+      weight: 90,
+    }));
   it("repeats inside the range", () =>
-    expect(suggestProgression([[s(60, 7), s(60, 6)]], 6, 8, "upper")).toMatchObject({ kind: "repeat" }));
+    expect(suggestProgression([[s(60, 7), s(60, 6)]], 6, 8, "upper")).toMatchObject({
+      kind: "repeat",
+    }));
   it("ignores warm-ups and returns null with no data", () => {
     expect(suggestProgression([[s(20, 10, "warmup")]], 6, 8, "upper")).toBeNull();
     expect(suggestProgression([], 6, 8, "upper")).toBeNull();
@@ -334,11 +439,19 @@ describe("routine duration", () => {
     expect(setWorkSeconds({ sets: 3, restSec: 90, repMax: 10 })).toBe(45);
     expect(setWorkSeconds({ sets: 3, restSec: 90, durationSec: 30, perSide: true })).toBe(60);
     // 120 base + 3×45 + 2×90 + 60
-    expect(estimateRoutineSeconds([{ type: "single", items: [{ sets: 3, restSec: 90, repMax: 10 }] }])).toBe(495);
+    expect(
+      estimateRoutineSeconds([{ type: "single", items: [{ sets: 3, restSec: 90, repMax: 10 }] }]),
+    ).toBe(495);
   });
   it("estimates supersets with one rest per round", () => {
     const s = estimateRoutineSeconds([
-      { type: "superset", items: [{ sets: 3, restSec: 60, repMax: 10 }, { sets: 3, restSec: 90, repMax: 10 }] },
+      {
+        type: "superset",
+        items: [
+          { sets: 3, restSec: 60, repMax: 10 },
+          { sets: 3, restSec: 90, repMax: 10 },
+        ],
+      },
     ]);
     // 120 + 3×(45+45+10) + 2×90 + 60
     expect(s).toBe(660);

@@ -1,5 +1,9 @@
 import { z } from "zod";
 
+// Never let Zod probe for eval (`new Function`): the Content Security Policy forbids it, and the
+// probe alone shows up as a CSP issue in the browser. Jitless parsing is fast enough for our sizes.
+z.config({ jitless: true });
+
 /* ------------------------------------------------------------------ */
 /* Enumerations                                                        */
 /* ------------------------------------------------------------------ */
@@ -122,7 +126,12 @@ export const EXPERIENCE = ["beginner", "intermediate", "advanced"] as const;
 export const experienceSchema = z.enum(EXPERIENCE);
 export type Experience = z.infer<typeof experienceSchema>;
 
-export const EQUIPMENT_PRESETS = ["commercial-gym", "home-dumbbells", "bodyweight-only", "custom"] as const;
+export const EQUIPMENT_PRESETS = [
+  "commercial-gym",
+  "home-dumbbells",
+  "bodyweight-only",
+  "custom",
+] as const;
 export const equipmentPresetSchema = z.enum(EQUIPMENT_PRESETS);
 export type EquipmentPreset = z.infer<typeof equipmentPresetSchema>;
 

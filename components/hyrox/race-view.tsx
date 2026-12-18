@@ -6,7 +6,17 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { toast } from "sonner";
 import { ChevronRight, Undo2, X } from "lucide-react";
 import { useHyroxRace } from "@/lib/stores/hyrox-race";
-import { breakdown, DIVISION_OVERRIDES_KEY, resolveDivision, segmentsFor, splitsFromMarks, stationSpec, type DivisionOverrides, type HyroxSegment, HYROX } from "@/lib/hyrox";
+import {
+  breakdown,
+  DIVISION_OVERRIDES_KEY,
+  resolveDivision,
+  segmentsFor,
+  splitsFromMarks,
+  stationSpec,
+  type DivisionOverrides,
+  type HyroxSegment,
+  HYROX,
+} from "@/lib/hyrox";
 import { formatDuration } from "@/lib/calc/format";
 import { haptic, HAPTIC, playSound } from "@/lib/feedback";
 import { useWakeLock } from "@/lib/hooks/use-wake-lock";
@@ -20,12 +30,24 @@ import { cn } from "@/lib/utils";
 const clock = (ms: number) => formatDuration(Math.floor(Math.max(0, ms) / 1000));
 
 const KIND_STYLE: Record<HyroxSegment["kind"], { bg: string; eyebrow: string; button: string }> = {
-  run: { bg: "bg-[color-mix(in_oklab,var(--cyan),var(--bg)_86%)]", eyebrow: "text-cyan-ink", button: "bg-cyan text-[#06151A]" },
-  station: { bg: "bg-[color-mix(in_oklab,var(--accent),var(--bg)_84%)]", eyebrow: "text-accent-ink", button: "bg-accent text-accent-fg" },
+  run: {
+    bg: "bg-[color-mix(in_oklab,var(--cyan),var(--bg)_86%)]",
+    eyebrow: "text-cyan-ink",
+    button: "bg-cyan text-[#06151A]",
+  },
+  station: {
+    bg: "bg-[color-mix(in_oklab,var(--accent),var(--bg)_84%)]",
+    eyebrow: "text-accent-ink",
+    button: "bg-accent text-accent-fg",
+  },
   roxzone: { bg: "bg-surface-1", eyebrow: "text-fg-2", button: "bg-fg text-bg" },
 };
 
-function describe(seg: HyroxSegment | undefined, divisionId: string, overrides: DivisionOverrides | undefined) {
+function describe(
+  seg: HyroxSegment | undefined,
+  divisionId: string,
+  overrides: DivisionOverrides | undefined,
+) {
   if (!seg) return "";
   if (seg.kind === "run") return `${HYROX.runDistanceM / 1000} km`;
   if (seg.kind === "roxzone") return "Transition";
@@ -64,7 +86,9 @@ export function RaceView() {
       <div className="grid min-h-[60dvh] place-items-center text-center">
         <div>
           <p className="text-fg-2">No race in progress.</p>
-          <Button variant="primary" className="mt-4" onClick={() => router.push("/hyrox")}>Set up a simulation</Button>
+          <Button variant="primary" className="mt-4" onClick={() => router.push("/hyrox")}>
+            Set up a simulation
+          </Button>
         </div>
       </div>
     );
@@ -92,7 +116,13 @@ export function RaceView() {
     setSaving(true);
     const splits = splitsFromMarks(segments, startedAt, race.marks);
     const total = splits.reduce((a, s) => a + s.ms, 0);
-    const sim = await repos.hyroxSims.create({ date: startedAt, division: race.division, splits, totalMs: total, notes: notes.trim() || undefined });
+    const sim = await repos.hyroxSims.create({
+      date: startedAt,
+      division: race.division,
+      splits,
+      totalMs: total,
+      notes: notes.trim() || undefined,
+    });
     const settings = await repos.settings.get();
     await repos.sessions.create({
       name: "Hyrox simulation",
@@ -113,21 +143,35 @@ export function RaceView() {
     const splits = splitsFromMarks(segments, startedAt, race.marks);
     const b = breakdown(splits);
     return (
-      <div className="fixed inset-0 z-[65] overflow-y-auto bg-bg" data-testid="race-finished">
-        <div className="mx-auto max-w-lg px-5 pb-10 pt-[max(24px,env(safe-area-inset-top))]">
-          <p className="text-sm font-semibold uppercase tracking-[0.12em] text-accent-ink">Finished</p>
-          <h1 className="font-display text-6xl font-bold tabular text-fg">{clock(totalMs)}</h1>
+      <div className="bg-bg fixed inset-0 z-[65] overflow-y-auto" data-testid="race-finished">
+        <div className="mx-auto max-w-lg px-5 pt-[max(24px,env(safe-area-inset-top))] pb-10">
+          <p className="text-accent-ink text-sm font-semibold tracking-[0.12em] uppercase">
+            Finished
+          </p>
+          <h1 className="font-display tabular text-fg text-6xl font-bold">{clock(totalMs)}</h1>
           <dl className="mt-4 grid grid-cols-3 gap-2">
-            {[["Runs", b.runMs], ["Stations", b.stationMs], ["Roxzone", b.roxzoneMs]].map(([l, v]) => (
+            {[
+              ["Runs", b.runMs],
+              ["Stations", b.stationMs],
+              ["Roxzone", b.roxzoneMs],
+            ].map(([l, v]) => (
               <div key={l} className="card p-3">
-                <dt className="text-xs uppercase tracking-wider text-fg-2">{l}</dt>
-                <dd className="font-display text-2xl font-bold tabular text-fg">{clock(v as number)}</dd>
+                <dt className="text-fg-2 text-xs tracking-wider uppercase">{l}</dt>
+                <dd className="font-display tabular text-fg text-2xl font-bold">
+                  {clock(v as number)}
+                </dd>
               </div>
             ))}
           </dl>
-          <ol className="card mt-4 divide-y divide-line p-0">
+          <ol className="card divide-line mt-4 divide-y p-0">
             {splits.map((s) => (
-              <li key={s.key} className={cn("flex items-center justify-between px-4 py-2.5", s.kind === "roxzone" ? "text-sm text-fg-2" : "text-fg")}>
+              <li
+                key={s.key}
+                className={cn(
+                  "flex items-center justify-between px-4 py-2.5",
+                  s.kind === "roxzone" ? "text-fg-2 text-sm" : "text-fg",
+                )}
+              >
                 <span>{s.label}</span>
                 <span className="tabular">{clock(s.ms)}</span>
               </li>
@@ -135,68 +179,161 @@ export function RaceView() {
           </ol>
           <div className="mt-4">
             <Field label="Notes (optional)" htmlFor="race-notes">
-              <Textarea id="race-notes" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="How did it feel? Anything to change next time?" rows={3} />
+              <Textarea
+                id="race-notes"
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                placeholder="How did it feel? Anything to change next time?"
+                rows={3}
+              />
             </Field>
           </div>
           <div className="mt-6 flex gap-3">
-            <Button variant="secondary" size="lg" className="flex-1" onClick={() => setQuit(true)}>Discard</Button>
-            <Button variant="primary" size="lg" className="flex-1" onClick={() => void save()} disabled={saving} data-testid="save-race">Save result</Button>
+            <Button variant="secondary" size="lg" className="flex-1" onClick={() => setQuit(true)}>
+              Discard
+            </Button>
+            <Button
+              variant="primary"
+              size="lg"
+              className="flex-1"
+              onClick={() => void save()}
+              disabled={saving}
+              data-testid="save-race"
+            >
+              Save result
+            </Button>
           </div>
-          <Button variant="ghost" className="mt-2 w-full" onClick={race.undo}><Undo2 /> Undo last split</Button>
+          <Button variant="ghost" className="mt-2 w-full" onClick={race.undo}>
+            <Undo2 /> Undo last split
+          </Button>
         </div>
-        <ConfirmDialog open={quit} onOpenChange={setQuit} title="Discard this race?" description="The splits will be lost." confirmLabel="Discard" danger
-          onConfirm={() => { race.reset(); router.push("/hyrox"); }} />
+        <ConfirmDialog
+          open={quit}
+          onOpenChange={setQuit}
+          title="Discard this race?"
+          description="The splits will be lost."
+          confirmLabel="Discard"
+          danger
+          onConfirm={() => {
+            race.reset();
+            router.push("/hyrox");
+          }}
+        />
       </div>
     );
   }
 
   return (
-    <div className={cn("fixed inset-0 z-[65] flex flex-col transition-colors duration-500", style.bg)} data-testid="race-run" data-kind={current?.kind}>
+    <div
+      className={cn("fixed inset-0 z-[65] flex flex-col transition-colors duration-500", style.bg)}
+      data-testid="race-run"
+      data-kind={current?.kind}
+    >
       <header className="flex items-center justify-between gap-3 px-4 pt-[max(12px,env(safe-area-inset-top))]">
-        <Button variant="ghost" size="icon" aria-label="Stop race" onClick={() => setQuit(true)}><X /></Button>
+        <Button variant="ghost" size="icon" aria-label="Stop race" onClick={() => setQuit(true)}>
+          <X />
+        </Button>
         <div className="text-center">
-          <p className="text-xs font-medium uppercase tracking-wider text-fg-2">Total</p>
-          <p className="font-display text-3xl font-bold tabular text-fg" role="timer" aria-label={`Total time ${clock(totalMs)}`}>{clock(totalMs)}</p>
+          <p className="text-fg-2 text-xs font-medium tracking-wider uppercase">Total</p>
+          <p
+            className="font-display tabular text-fg text-3xl font-bold"
+            role="timer"
+            aria-label={`Total time ${clock(totalMs)}`}
+          >
+            {clock(totalMs)}
+          </p>
         </div>
-        <Button variant="ghost" size="icon" aria-label="Undo last split" onClick={race.undo} disabled={race.marks.length === 0}><Undo2 /></Button>
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label="Undo last split"
+          onClick={race.undo}
+          disabled={race.marks.length === 0}
+        >
+          <Undo2 />
+        </Button>
       </header>
 
       <div className="mx-4 mt-3 flex gap-[2px]" aria-hidden>
         {segments.map((s, i) => (
-          <span key={s.key} className={cn("h-1.5 flex-1 rounded-full", i < race.marks.length ? "bg-fg" : i === race.marks.length ? "bg-fg-2" : "bg-surface-3", s.kind === "roxzone" && "max-w-2")} />
+          <span
+            key={s.key}
+            className={cn(
+              "h-1.5 flex-1 rounded-full",
+              i < race.marks.length
+                ? "bg-fg"
+                : i === race.marks.length
+                  ? "bg-fg-2"
+                  : "bg-surface-3",
+              s.kind === "roxzone" && "max-w-2",
+            )}
+          />
         ))}
       </div>
-      <p className="sr-only" aria-live="polite">{current ? `${eyebrowFor(current, segments)}: ${current.label}` : ""}</p>
+      <p className="sr-only" aria-live="polite">
+        {current ? `${eyebrowFor(current, segments)}: ${current.label}` : ""}
+      </p>
 
       <main className="flex flex-1 flex-col items-center justify-center px-6 text-center">
         {current ? (
           <>
-            <p className={cn("text-sm font-semibold uppercase tracking-[0.14em]", style.eyebrow)}>{eyebrowFor(current, segments)}</p>
-            <h1 className="mt-1 font-display text-5xl font-bold uppercase leading-none text-fg md:text-6xl" data-testid="race-segment">{current.label}</h1>
-            <p className="mt-2 text-lg text-fg-2">{describe(current, race.division, overrides)}</p>
-            <p className="mt-6 font-display text-[min(24vw,15dvh,128px)] font-bold leading-none tabular text-fg">{clock(segMs)}</p>
+            <p className={cn("text-sm font-semibold tracking-[0.14em] uppercase", style.eyebrow)}>
+              {eyebrowFor(current, segments)}
+            </p>
+            <h1
+              className="font-display text-fg mt-1 text-5xl leading-none font-bold uppercase md:text-6xl"
+              data-testid="race-segment"
+            >
+              {current.label}
+            </h1>
+            <p className="text-fg-2 mt-2 text-lg">{describe(current, race.division, overrides)}</p>
+            <p className="font-display tabular text-fg mt-6 text-[min(24vw,15dvh,128px)] leading-none font-bold">
+              {clock(segMs)}
+            </p>
           </>
         ) : null}
       </main>
 
       <footer className="mx-auto w-full max-w-3xl px-4 pb-[max(16px,env(safe-area-inset-bottom))]">
         {upNext ? (
-          <p className="mb-3 text-center text-sm text-fg-2">Up next: <span className="font-semibold text-fg">{upNext.label}</span> · {describe(upNext, race.division, overrides)}</p>
+          <p className="text-fg-2 mb-3 text-center text-sm">
+            Up next: <span className="text-fg font-semibold">{upNext.label}</span> ·{" "}
+            {describe(upNext, race.division, overrides)}
+          </p>
         ) : (
-          <p className="mb-3 text-center text-sm text-fg-2">Last one. Empty the tank.</p>
+          <p className="text-fg-2 mb-3 text-center text-sm">Last one. Empty the tank.</p>
         )}
         <button
           type="button"
           autoFocus
           onClick={tap}
           data-testid="race-next"
-          className={cn("flex h-[26dvh] min-h-28 w-full items-center justify-center gap-2 rounded-[28px] font-display text-3xl font-bold uppercase transition-transform active:scale-[0.98]", style.button)}
+          className={cn(
+            "font-display flex h-[26dvh] min-h-28 w-full items-center justify-center gap-2 rounded-[28px] text-3xl font-bold uppercase transition-transform active:scale-[0.98]",
+            style.button,
+          )}
         >
-          {upNext ? <>Done · next <ChevronRight className="size-8" aria-hidden /></> : "Finish"}
+          {upNext ? (
+            <>
+              Done · next <ChevronRight className="size-8" aria-hidden />
+            </>
+          ) : (
+            "Finish"
+          )}
         </button>
       </footer>
-      <ConfirmDialog open={quit} onOpenChange={setQuit} title="Stop this race?" description="Your splits so far will be discarded." confirmLabel="Stop race" danger
-        onConfirm={() => { race.reset(); router.push("/hyrox"); }} />
+      <ConfirmDialog
+        open={quit}
+        onOpenChange={setQuit}
+        title="Stop this race?"
+        description="Your splits so far will be discarded."
+        confirmLabel="Stop race"
+        danger
+        onConfirm={() => {
+          race.reset();
+          router.push("/hyrox");
+        }}
+      />
     </div>
   );
 }

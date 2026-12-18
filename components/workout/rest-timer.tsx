@@ -33,21 +33,40 @@ export function RestBar() {
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: 40, opacity: 0 }}
           transition={{ type: "spring", stiffness: 420, damping: 34 }}
-          className="glass flex items-center gap-3 rounded-[24px] border border-line-strong p-2.5 pr-3 shadow-2xl"
+          className="glass border-line-strong flex items-center gap-3 rounded-[24px] border p-2.5 pr-3 shadow-2xl"
           role="timer"
           aria-live="off"
           aria-label={`${label}: ${formatDuration(left)} remaining`}
         >
           <Ring value={duration ? left / duration : 0} size={56} stroke={6} color="var(--cyan)">
-            <span className="text-[11px] font-bold text-cyan-ink">REST</span>
+            <span className="text-cyan-ink text-[11px] font-bold">REST</span>
           </Ring>
           <div className="min-w-0 flex-1">
-            <p className="font-display text-3xl font-bold leading-none tabular text-fg">{formatDuration(left)}</p>
-            <p className="truncate text-xs text-fg-2">{label}</p>
+            <p className="font-display tabular text-fg text-3xl leading-none font-bold">
+              {formatDuration(left)}
+            </p>
+            <p className="text-fg-2 truncate text-xs">{label}</p>
           </div>
-          <Button size="icon" variant="secondary" onClick={() => adjust(-15)} aria-label="15 seconds less"><Minus /><span className="sr-only">15</span></Button>
-          <Button size="icon" variant="secondary" onClick={() => adjust(15)} aria-label="15 seconds more"><Plus /></Button>
-          <Button size="icon" variant="ghost" onClick={skip} aria-label="Skip rest"><SkipForward /></Button>
+          <Button
+            size="icon"
+            variant="secondary"
+            onClick={() => adjust(-15)}
+            aria-label="15 seconds less"
+          >
+            <Minus />
+            <span className="sr-only">15</span>
+          </Button>
+          <Button
+            size="icon"
+            variant="secondary"
+            onClick={() => adjust(15)}
+            aria-label="15 seconds more"
+          >
+            <Plus />
+          </Button>
+          <Button size="icon" variant="ghost" onClick={skip} aria-label="Skip rest">
+            <SkipForward />
+          </Button>
         </motion.div>
       ) : null}
     </AnimatePresence>
@@ -58,7 +77,13 @@ async function notify(title: string, body: string) {
   try {
     if (typeof Notification === "undefined" || Notification.permission !== "granted") return;
     const reg = await navigator.serviceWorker?.getRegistration();
-    if (reg) await reg.showNotification(title, { body, tag: "forge-rest", icon: "/icons/icon-192.png", badge: "/icons/icon-192.png" });
+    if (reg)
+      await reg.showNotification(title, {
+        body,
+        tag: "forge-rest",
+        icon: "/icons/icon-192.png",
+        badge: "/icons/icon-192.png",
+      });
     else new Notification(title, { body, tag: "forge-rest" });
   } catch {
     /* notifications unavailable */
@@ -76,12 +101,21 @@ export function RestRunner() {
       markFinished();
       haptic(HAPTIC.timerEnd);
       playSound("timer");
-      if (document.visibilityState === "hidden" && settings.restNotifications) void notify("Rest's up", "Time for your next set.");
+      if (document.visibilityState === "hidden" && settings.restNotifications)
+        void notify("Rest's up", "Time for your next set.");
     };
     const ms = endsAt - Date.now();
-    if (ms <= 0) { fire(); return; }
+    if (ms <= 0) {
+      fire();
+      return;
+    }
     // Short ticks keep it accurate when tabs are throttled.
-    const t = setInterval(() => { if (Date.now() >= endsAt) { clearInterval(t); fire(); } }, 500);
+    const t = setInterval(() => {
+      if (Date.now() >= endsAt) {
+        clearInterval(t);
+        fire();
+      }
+    }, 500);
     return () => clearInterval(t);
   }, [endsAt, markFinished, settings.restNotifications]);
   return null;

@@ -38,7 +38,9 @@ export function CoachNote() {
             mode: "note",
             messages: [{ role: "user", content: "Write my weekly note." }],
             context: ctx,
-            customExercises: list.filter((e) => e.isCustom).map((e) => ({ id: e.id, name: e.name, primaryMuscles: e.primaryMuscles })),
+            customExercises: list
+              .filter((e) => e.isCustom)
+              .map((e) => ({ id: e.id, name: e.name, primaryMuscles: e.primaryMuscles })),
             onText: (d) => {
               text += d;
               setNote({ text, source: "ai", at: Date.now() });
@@ -74,14 +76,31 @@ export function CoachNote() {
   return (
     <section className="card hero-glow p-5" aria-labelledby="note-title" aria-busy={busy}>
       <div className="mb-2 flex items-center justify-between gap-2">
-        <h2 id="note-title" className="flex items-center gap-2 text-[13px] font-semibold uppercase tracking-[0.12em] text-accent-ink">
+        <h2
+          id="note-title"
+          className="text-accent-ink flex items-center gap-2 text-[13px] font-semibold tracking-[0.12em] uppercase"
+        >
           <Sparkles className="size-4" aria-hidden /> Coach&apos;s note · this week
         </h2>
-        <Button size="icon-sm" variant="ghost" aria-label="Regenerate note" onClick={() => void generate()} disabled={busy}>
+        <Button
+          size="icon-sm"
+          variant="ghost"
+          aria-label="Regenerate note"
+          onClick={() => void generate()}
+          disabled={busy}
+        >
           <RefreshCw className={busy ? "animate-spin" : undefined} />
         </Button>
       </div>
-      {note ? <p className="text-[15px] leading-relaxed text-fg">{note.text}</p> : <div className="space-y-2"><Skeleton className="h-4 w-full" /><Skeleton className="h-4 w-4/5" /><Skeleton className="h-4 w-3/5" /></div>}
+      {note ? (
+        <p className="text-fg text-[15px] leading-relaxed">{note.text}</p>
+      ) : (
+        <div className="space-y-2">
+          <Skeleton className="h-4 w-full" />
+          <Skeleton className="h-4 w-4/5" />
+          <Skeleton className="h-4 w-3/5" />
+        </div>
+      )}
     </section>
   );
 }

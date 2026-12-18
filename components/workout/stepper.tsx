@@ -10,7 +10,18 @@ import { cn } from "@/lib/utils";
  * tapping the value opens the keyboard for direct entry.
  */
 export function Stepper({
-  value, onChange, step, min = 0, max = 9999, label, format, unit, decimals = 2, size = "lg", className, inputMode = "decimal",
+  value,
+  onChange,
+  step,
+  min = 0,
+  max = 9999,
+  label,
+  format,
+  unit,
+  decimals = 2,
+  size = "lg",
+  className,
+  inputMode = "decimal",
 }: {
   value: number;
   onChange: (v: number) => void;
@@ -75,11 +86,19 @@ export function Stepper({
         type="button"
         className={btn}
         aria-label={`Decrease ${label}`}
-        onPointerDown={(e) => { e.preventDefault(); startHold(-1); }}
+        onPointerDown={(e) => {
+          e.preventDefault();
+          startHold(-1);
+        }}
         onPointerUp={stop}
         onPointerLeave={stop}
         onPointerCancel={stop}
-        onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); bump(-1); } }}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            bump(-1);
+          }
+        }}
         onContextMenu={(e) => e.preventDefault()}
       >
         <Minus className="size-5" />
@@ -92,29 +111,60 @@ export function Stepper({
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           onBlur={commit}
-          onKeyDown={(e) => { if (e.key === "Enter") commit(); if (e.key === "Escape") setEditing(false); }}
-          className={cn("w-full min-w-0 rounded-2xl border-2 border-[var(--accent-ink)] bg-surface-2 text-center font-display font-bold tabular text-fg outline-none", size === "lg" ? "h-14 text-3xl" : "h-12 text-2xl")}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") commit();
+            if (e.key === "Escape") setEditing(false);
+          }}
+          className={cn(
+            "bg-surface-2 font-display tabular text-fg w-full min-w-0 rounded-2xl border-2 border-[var(--accent-ink)] text-center font-bold outline-none",
+            size === "lg" ? "h-14 text-3xl" : "h-12 text-2xl",
+          )}
         />
       ) : (
         <button
           type="button"
-          onClick={() => { setDraft(String(value)); setEditing(true); }}
-          className={cn("flex min-w-0 flex-1 flex-col items-center justify-center rounded-2xl leading-none hover:bg-surface-2", size === "lg" ? "h-14" : "h-12")}
+          onClick={() => {
+            setDraft(String(value));
+            setEditing(true);
+          }}
+          className={cn(
+            "hover:bg-surface-2 flex min-w-0 flex-1 flex-col items-center justify-center rounded-2xl leading-none",
+            size === "lg" ? "h-14" : "h-12",
+          )}
           aria-label={`${label}: ${shown}${unit ? ` ${unit}` : ""}. Tap to type`}
         >
-          <span className={cn("font-display font-bold tabular text-fg", size === "lg" ? "text-3xl" : "text-2xl")}>{shown}</span>{" "}
-          {unit ? <span className="mt-0.5 text-[11px] font-medium uppercase tracking-wider text-fg-2">{unit}</span> : null}
+          <span
+            className={cn(
+              "font-display tabular text-fg font-bold",
+              size === "lg" ? "text-3xl" : "text-2xl",
+            )}
+          >
+            {shown}
+          </span>{" "}
+          {unit ? (
+            <span className="text-fg-2 mt-0.5 text-[11px] font-medium tracking-wider uppercase">
+              {unit}
+            </span>
+          ) : null}
         </button>
       )}
       <button
         type="button"
         className={btn}
         aria-label={`Increase ${label}`}
-        onPointerDown={(e) => { e.preventDefault(); startHold(1); }}
+        onPointerDown={(e) => {
+          e.preventDefault();
+          startHold(1);
+        }}
         onPointerUp={stop}
         onPointerLeave={stop}
         onPointerCancel={stop}
-        onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); bump(1); } }}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            bump(1);
+          }
+        }}
         onContextMenu={(e) => e.preventDefault()}
       >
         <Plus className="size-5" />

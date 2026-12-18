@@ -53,16 +53,30 @@ export const EMPTY_FILTERS: LibraryFilters = {
 
 export function activeFilterCount(f: LibraryFilters): number {
   return (
-    f.categories.length + f.equipment.length + f.muscles.length + f.difficulty.length + f.patterns.length + f.mechanic.length +
-    (f.availableOnly ? 1 : 0) + (f.customOnly ? 1 : 0)
+    f.categories.length +
+    f.equipment.length +
+    f.muscles.length +
+    f.difficulty.length +
+    f.patterns.length +
+    f.mechanic.length +
+    (f.availableOnly ? 1 : 0) +
+    (f.customOnly ? 1 : 0)
   );
 }
 
-export function applyFilters(list: Exercise[], f: LibraryFilters, available: Equipment[] = []): Exercise[] {
+export function applyFilters(
+  list: Exercise[],
+  f: LibraryFilters,
+  available: Equipment[] = [],
+): Exercise[] {
   return list.filter((e) => {
     if (f.categories.length && !f.categories.includes(e.category)) return false;
     if (f.equipment.length && !e.equipment.some((q) => f.equipment.includes(q))) return false;
-    if (f.muscles.length && !f.muscles.some((m) => e.primaryMuscles.includes(m) || e.secondaryMuscles.includes(m))) return false;
+    if (
+      f.muscles.length &&
+      !f.muscles.some((m) => e.primaryMuscles.includes(m) || e.secondaryMuscles.includes(m))
+    )
+      return false;
     if (f.difficulty.length && !f.difficulty.includes(e.difficulty)) return false;
     if (f.patterns.length && !f.patterns.includes(e.movementPattern)) return false;
     if (f.mechanic.length && !f.mechanic.includes(e.mechanic)) return false;
@@ -75,25 +89,43 @@ export function applyFilters(list: Exercise[], f: LibraryFilters, available: Equ
 /** Exercises that work every one of the given muscles (primary or secondary), primary hits first. */
 export function exercisesHittingAll(list: Exercise[], muscles: MuscleId[]): Exercise[] {
   if (!muscles.length) return [];
-  const hits = (e: Exercise, m: MuscleId) => e.primaryMuscles.includes(m) || e.secondaryMuscles.includes(m);
+  const hits = (e: Exercise, m: MuscleId) =>
+    e.primaryMuscles.includes(m) || e.secondaryMuscles.includes(m);
   const score = (e: Exercise) => muscles.filter((m) => e.primaryMuscles.includes(m)).length;
-  return list.filter((e) => muscles.every((m) => hits(e, m))).sort((a, b) => score(b) - score(a) || a.name.localeCompare(b.name));
+  return list
+    .filter((e) => muscles.every((m) => hits(e, m)))
+    .sort((a, b) => score(b) - score(a) || a.name.localeCompare(b.name));
 }
 
 /** Exercises for one muscle: primary movers first, then secondary. */
-export function exercisesForMuscle(list: Exercise[], m: MuscleId): { primary: Exercise[]; secondary: Exercise[] } {
+export function exercisesForMuscle(
+  list: Exercise[],
+  m: MuscleId,
+): { primary: Exercise[]; secondary: Exercise[] } {
   const byName = (a: Exercise, b: Exercise) => a.name.localeCompare(b.name);
   return {
     primary: list.filter((e) => e.primaryMuscles.includes(m)).sort(byName),
-    secondary: list.filter((e) => !e.primaryMuscles.includes(m) && e.secondaryMuscles.includes(m)).sort(byName),
+    secondary: list
+      .filter((e) => !e.primaryMuscles.includes(m) && e.secondaryMuscles.includes(m))
+      .sort(byName),
   };
 }
 
-export function sortExercises(list: Exercise[], key: SortKey, usage: { count: Record<string, number>; last: Record<string, number> }): Exercise[] {
+export function sortExercises(
+  list: Exercise[],
+  key: SortKey,
+  usage: { count: Record<string, number>; last: Record<string, number> },
+): Exercise[] {
   const out = [...list];
   if (key === "az") out.sort((a, b) => a.name.localeCompare(b.name));
-  if (key === "used") out.sort((a, b) => (usage.count[b.id] ?? 0) - (usage.count[a.id] ?? 0) || a.name.localeCompare(b.name));
-  if (key === "recent") out.sort((a, b) => (usage.last[b.id] ?? 0) - (usage.last[a.id] ?? 0) || a.name.localeCompare(b.name));
+  if (key === "used")
+    out.sort(
+      (a, b) => (usage.count[b.id] ?? 0) - (usage.count[a.id] ?? 0) || a.name.localeCompare(b.name),
+    );
+  if (key === "recent")
+    out.sort(
+      (a, b) => (usage.last[b.id] ?? 0) - (usage.last[a.id] ?? 0) || a.name.localeCompare(b.name),
+    );
   return out;
 }
 
@@ -139,7 +171,12 @@ export function createSearcher(list: Exercise[]) {
  * Rank substitutes for an exercise: shared movement pattern and muscles, filtered by
  * available equipment. Curated substitutes get a boost.
  */
-export function rankSubstitutes(target: Exercise, list: Exercise[], available?: Equipment[], limit = 8): Exercise[] {
+export function rankSubstitutes(
+  target: Exercise,
+  list: Exercise[],
+  available?: Equipment[],
+  limit = 8,
+): Exercise[] {
   const tp = new Set(target.primaryMuscles);
   const ts = new Set(target.secondaryMuscles);
   const scored = list

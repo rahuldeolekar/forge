@@ -43,7 +43,9 @@ export function detectSetPRs(
   opts: { sessionVolumeSoFar?: number; bestPriorSessionVolume?: number } = {},
 ): PRType[] {
   if (!isWorkingSet(set.setType)) return [];
-  const prior = history.filter((h) => h.id !== set.id && h.exerciseId === set.exerciseId && isWorkingSet(h.setType));
+  const prior = history.filter(
+    (h) => h.id !== set.id && h.exerciseId === set.exerciseId && isWorkingSet(h.setType),
+  );
   if (prior.length === 0) return [];
   const prs: PRType[] = [];
 
@@ -56,7 +58,8 @@ export function detectSetPRs(
     if (e1 !== null && priorE1 > 0 && e1 > priorE1 + EPS) prs.push("e1rm");
 
     const atWeight = prior.filter((p) => Math.abs(p.weight - set.weight) < 0.01);
-    if (atWeight.length > 0 && set.reps > Math.max(...atWeight.map((p) => p.reps))) prs.push("reps");
+    if (atWeight.length > 0 && set.reps > Math.max(...atWeight.map((p) => p.reps)))
+      prs.push("reps");
   } else if (set.reps > 0 && !set.durationSec) {
     const bestReps = Math.max(0, ...prior.filter((p) => p.weight === 0).map((p) => p.reps));
     if (bestReps > 0 && set.reps > bestReps) prs.push("reps");
@@ -66,7 +69,9 @@ export function detectSetPRs(
   if (pace !== null) {
     // Compare only against efforts of a similar distance (±10%) so a short sprint can't "beat" a long run.
     const d = set.distanceM ?? 0;
-    const comparable = prior.filter((p) => (p.distanceM ?? 0) >= d * 0.9 && (p.distanceM ?? 0) <= d * 1.1);
+    const comparable = prior.filter(
+      (p) => (p.distanceM ?? 0) >= d * 0.9 && (p.distanceM ?? 0) <= d * 1.1,
+    );
     const bestPace = Math.min(...comparable.map((p) => paceOf(p) ?? Infinity));
     if (Number.isFinite(bestPace) && pace < bestPace - EPS) prs.push("fastest");
   } else if (set.durationSec && !set.distanceM && set.reps === 0 && set.weight === 0) {
@@ -106,10 +111,19 @@ export function computeRecords(sets: PRSet[]): RecordValue[] {
     const vol = s.weight * s.reps;
     if (vol > 0) {
       const cur = sessionVol.get(s.sessionId);
-      sessionVol.set(s.sessionId, { v: (cur?.v ?? 0) + vol, s: cur && cur.s.completedAt > s.completedAt ? cur.s : s });
+      sessionVol.set(s.sessionId, {
+        v: (cur?.v ?? 0) + vol,
+        s: cur && cur.s.completedAt > s.completedAt ? cur.s : s,
+      });
     }
   }
-  const base = (s: PRSet) => ({ setId: s.id, sessionId: s.sessionId, date: s.completedAt, weightKg: s.weight, reps: s.reps });
+  const base = (s: PRSet) => ({
+    setId: s.id,
+    sessionId: s.sessionId,
+    date: s.completedAt,
+    weightKg: s.weight,
+    reps: s.reps,
+  });
   if (heaviest) out.push({ type: "heaviest", value: heaviest.weight, ...base(heaviest) });
   if (bestE1) out.push({ type: "e1rm", value: Math.round(bestE1.v * 10) / 10, ...base(bestE1.s) });
   if (fastest) out.push({ type: "fastest", value: fastest.v, ...base(fastest.s) });

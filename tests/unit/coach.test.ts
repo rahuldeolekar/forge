@@ -5,19 +5,59 @@ import { coachTips, ruleBasedNote, ruleBasedReply, tipOfTheDay } from "@/lib/ai/
 import type { CoachContext } from "@/lib/ai/context";
 import { EQUIPMENT_PRESETS } from "@/data/equipment";
 
-const exercises = (exercisesJson as unknown as Exercise[]).map((e) => ({ ...e, createdAt: 0, updatedAt: 0 }));
+const exercises = (exercisesJson as unknown as Exercise[]).map((e) => ({
+  ...e,
+  createdAt: 0,
+  updatedAt: 0,
+}));
 
 function ctx(over: Partial<CoachContext> = {}): CoachContext {
   return {
     today: "2026-12-17",
     weekday: "Thursday",
-    profile: { goal: "strength", experience: "intermediate", trainingDaysPerWeek: 4, units: "kg", equipment: EQUIPMENT_PRESETS["commercial-gym"].equipment },
-    week: { sessionsThisWeek: 2, target: 4, streakWeeks: 3, deloadWeek: false, todaysRoutine: { name: "Leg Day", exercises: ["Back Squat"] } },
+    profile: {
+      goal: "strength",
+      experience: "intermediate",
+      trainingDaysPerWeek: 4,
+      units: "kg",
+      equipment: EQUIPMENT_PRESETS["commercial-gym"].equipment,
+    },
+    week: {
+      sessionsThisWeek: 2,
+      target: 4,
+      streakWeeks: 3,
+      deloadWeek: false,
+      todaysRoutine: { name: "Leg Day", exercises: ["Back Squat"] },
+    },
     recovery: { high: ["Quads"], moderate: [], neglected: ["Calves", "Abductors"] },
-    weeklySetsByGroup: { Shoulders: 8, Chest: 10, Arms: 6, Core: 4, Back: 12, Hips: 6, Legs: 14, Neck: 0 },
-    recentSessions: [{ date: "2026-12-16", name: "Pull Day", kind: "strength", minutes: 60, workingSets: 20, volumeKg: 8000 }],
+    weeklySetsByGroup: {
+      Shoulders: 8,
+      Chest: 10,
+      Arms: 6,
+      Core: 4,
+      Back: 12,
+      Hips: 6,
+      Legs: 14,
+      Neck: 0,
+    },
+    recentSessions: [
+      {
+        date: "2026-12-16",
+        name: "Pull Day",
+        kind: "strength",
+        minutes: 60,
+        workingSets: 20,
+        volumeKg: 8000,
+      },
+    ],
     lifts: [
-      { id: "barbell-bench-press", name: "Barbell Bench Press", sessions: 8, e1rmNowKg: 80, e1rm4WeeksAgoKg: 75 },
+      {
+        id: "barbell-bench-press",
+        name: "Barbell Bench Press",
+        sessions: 8,
+        e1rmNowKg: 80,
+        e1rm4WeeksAgoKg: 75,
+      },
       { id: "back-squat", name: "Back Squat", sessions: 8, e1rmNowKg: 100, e1rm4WeeksAgoKg: 100 },
     ],
     recentPRs: [],

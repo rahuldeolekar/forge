@@ -15,7 +15,7 @@
     "format:check": "prettier --check .",
     "gen:exercises": "node scripts/build-exercises.mjs",
     "screenshots": "playwright test --trace off --project=screenshots",
-    "ci": "npm run lint && npm run typecheck && npm run test && npm run build && npm run e2e"
+    "ci": "npm run format:check && npm run lint && npm run typecheck && npm run test && npm run build && npm run e2e"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.22.0",

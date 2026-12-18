@@ -3,7 +3,10 @@ import { startOfWeek } from "./volume";
 const WEEK_MS = 7 * 86_400_000;
 
 /** Map of week start → number of completed sessions that week. */
-export function sessionsPerWeek(sessionTimes: number[], weekStartsOn: 0 | 1 = 1): Map<number, number> {
+export function sessionsPerWeek(
+  sessionTimes: number[],
+  weekStartsOn: 0 | 1 = 1,
+): Map<number, number> {
   const m = new Map<number, number>();
   for (const t of sessionTimes) {
     const w = startOfWeek(t, weekStartsOn);
@@ -64,18 +67,35 @@ export function weeklyStreak(
  * Consistency level: based on how many weeks you've hit your own target, not volume,
  * so a beginner training 2×/week levels at the same pace as an athlete training 6×.
  */
-export function consistencyLevel(weeksMet: number): { level: number; progress: number; nextAt: number; title: string } {
+export function consistencyLevel(weeksMet: number): {
+  level: number;
+  progress: number;
+  nextAt: number;
+  title: string;
+} {
   // Level n requires n*(n+1)/2 met weeks: 1, 3, 6, 10, 15, ...
   let level = 1;
   while (((level + 1) * level) / 2 <= weeksMet) level++;
   const prevAt = ((level - 1) * level) / 2;
   const nextAt = (level * (level + 1)) / 2;
   const progress = (weeksMet - prevAt) / (nextAt - prevAt);
-  const titles = ["Starter", "Regular", "Committed", "Dialled-in", "Relentless", "Iron habit", "Forged"];
+  const titles = [
+    "Starter",
+    "Regular",
+    "Committed",
+    "Dialled-in",
+    "Relentless",
+    "Iron habit",
+    "Forged",
+  ];
   return { level, progress, nextAt, title: titles[Math.min(titles.length - 1, level - 1)] };
 }
 
-export function weeksMetCount(sessionTimes: number[], weeklyTarget: number, weekStartsOn: 0 | 1 = 1): number {
+export function weeksMetCount(
+  sessionTimes: number[],
+  weeklyTarget: number,
+  weekStartsOn: 0 | 1 = 1,
+): number {
   const per = sessionsPerWeek(sessionTimes, weekStartsOn);
   let n = 0;
   for (const v of per.values()) if (v >= Math.max(1, weeklyTarget)) n++;

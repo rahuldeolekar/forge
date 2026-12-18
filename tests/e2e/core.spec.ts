@@ -3,7 +3,9 @@ import { expect, test, type Page } from "@playwright/test";
 /** Waits for the client app to boot (local database seeded). */
 async function boot(page: Page, path = "/") {
   await page.goto(path);
-  await expect(page.locator("main, [data-testid=timer-run], [data-testid=race-run]").first()).toBeVisible({ timeout: 30_000 });
+  await expect(
+    page.locator("main, [data-testid=timer-run], [data-testid=race-run]").first(),
+  ).toBeVisible({ timeout: 30_000 });
 }
 
 async function skipOnboarding(page: Page) {
@@ -12,7 +14,9 @@ async function skipOnboarding(page: Page) {
   await expect(page).toHaveURL(/\/$/);
 }
 
-test("onboarding → muscle → favourite → routine → 3-set workout → PR → dashboard", async ({ page }) => {
+test("onboarding → muscle → favourite → routine → 3-set workout → PR → dashboard", async ({
+  page,
+}) => {
   // Onboarding: a fresh install is sent there automatically.
   await boot(page, "/");
   await expect(page).toHaveURL(/\/onboarding/);
@@ -50,7 +54,8 @@ test("onboarding → muscle → favourite → routine → 3-set workout → PR �
   await expect(page).toHaveURL(/\/workout/);
 
   const checkIn = page.getByRole("region", { name: "Quick check-in" });
-  if (await checkIn.isVisible().catch(() => false)) await checkIn.getByRole("button", { name: "Skip" }).click();
+  if (await checkIn.isVisible().catch(() => false))
+    await checkIn.getByRole("button", { name: "Skip" }).click();
 
   // Three working sets ramping 60 → 62.5 → 65 kg: the heavier sets beat the first one.
   for (const kg of ["60", "62.5", "65"]) {
@@ -59,7 +64,10 @@ test("onboarding → muscle → favourite → routine → 3-set workout → PR �
     await page.getByRole("textbox", { name: "Weight" }).fill(kg);
     await page.keyboard.press("Enter");
     await page.getByTestId("complete-set").click();
-    await page.getByRole("button", { name: "Skip rest" }).click({ timeout: 5_000 }).catch(() => {});
+    await page
+      .getByRole("button", { name: "Skip rest" })
+      .click({ timeout: 5_000 })
+      .catch(() => {});
   }
   await page.getByTestId("finish-workout").click();
   await page.getByTestId("confirm-finish").click();
@@ -104,7 +112,10 @@ test("export, then import into a fresh device", async ({ page, browser }) => {
   await expect(page.getByText(/saved/i).first()).toBeVisible();
 
   await page.goto("/settings#data");
-  const [download] = await Promise.all([page.waitForEvent("download"), page.getByTestId("export-json").click()]);
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByTestId("export-json").click(),
+  ]);
   const path = await download.path();
   expect(download.suggestedFilename()).toMatch(/^forge-backup-\d{4}-\d{2}-\d{2}\.json$/);
 
@@ -121,7 +132,11 @@ test("export, then import into a fresh device", async ({ page, browser }) => {
 
   // A broken file is rejected with a clear message.
   await p2.goto("/settings#data");
-  await p2.getByTestId("import-file").setInputFiles({ name: "bad.json", mimeType: "application/json", buffer: Buffer.from('{"app":"other"}') });
+  await p2.getByTestId("import-file").setInputFiles({
+    name: "bad.json",
+    mimeType: "application/json",
+    buffer: Buffer.from('{"app":"other"}'),
+  });
   await expect(p2.locator("p[role=alert]")).toContainText("Forge export");
   await fresh.close();
 });
@@ -131,15 +146,29 @@ test("demo mode on and off", async ({ page }) => {
   await page.goto("/settings#demo");
   await page.getByTestId("demo-toggle").click();
   // Demo data is generated on the way in, then the app reloads on Home.
-  await page.waitForURL((u) => u.pathname === "/" && !u.search.includes("demo"), { timeout: 60_000 });
+  await page.waitForURL((u) => u.pathname === "/" && !u.search.includes("demo"), {
+    timeout: 60_000,
+  });
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId("demo-banner")).toBeVisible();
   await page.goto("/hyrox");
   await expect(page.getByTestId("hyrox-total")).toBeVisible();
   await page.goto("/settings#demo");
   await expect(page.getByTestId("demo-toggle")).toHaveText(/Turn off demo mode/);
   await page.getByTestId("demo-toggle").click();
-  await page.waitForURL((u) => u.pathname === "/" && !u.search.includes("demo"), { timeout: 60_000 });
+  await page.waitForURL((u) => u.pathname === "/" && !u.search.includes("demo"), {
+    timeout: 60_000,
+  });
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId("demo-banner")).toHaveCount(0);
   await page.goto("/hyrox");
   await expect(page.getByRole("heading", { name: "No simulations yet" })).toBeVisible();
+  // The banner's own exit link works too.
+  await page.goto("/?demo=1");
+  await page.waitForURL((u) => u.pathname === "/" && !u.search.includes("demo"), {
+    timeout: 60_000,
+  });
+  await expect(page.getByTestId("demo-banner")).toBeVisible({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Leave demo" }).click();
+  await expect(page.getByTestId("demo-banner")).toHaveCount(0, { timeout: 30_000 });
 });

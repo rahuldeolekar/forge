@@ -1,4 +1,6 @@
 import { repos } from "@/lib/db/repos";
+import { setOnboardedHint } from "@/lib/db/db";
+import { ensureSeeded } from "@/lib/db/seed";
 import { applyProgramTemplate } from "@/lib/programs";
 import { EQUIPMENT_PRESETS } from "@/data/equipment";
 import type { Goal, Settings } from "@/lib/schemas";
@@ -6,7 +8,11 @@ import type { Goal, Settings } from "@/lib/schemas";
 export const DISCLAIMER = "This app offers general fitness guidance, not medical advice.";
 
 export const GOAL_LABELS: Record<Goal, string> = {
-  muscle: "Build muscle", general: "Get stronger", "fat-loss": "Lose fat", endurance: "Endurance", hyrox: "Hyrox",
+  muscle: "Build muscle",
+  general: "Get stronger",
+  "fat-loss": "Lose fat",
+  endurance: "Endurance",
+  hyrox: "Hyrox",
 };
 
 /** Which program template best matches each goal. "starter" is the owner's Appendix A plan. */
@@ -27,9 +33,13 @@ export interface OnboardingAnswers {
 
 /** Apply onboarding answers: settings, then the chosen program, then any baseline weights. */
 export async function completeOnboarding(a: OnboardingAnswers): Promise<void> {
+  // Onboarding can be answered before the app's boot finishes; make sure seeding can't overwrite it.
+  await ensureSeeded();
   const patch: Partial<Settings> = { ...a.settings, onboarded: true };
-  if (patch.equipmentPreset && patch.equipmentPreset !== "custom") patch.equipment = [...EQUIPMENT_PRESETS[patch.equipmentPreset].equipment];
+  if (patch.equipmentPreset && patch.equipmentPreset !== "custom")
+    patch.equipment = [...EQUIPMENT_PRESETS[patch.equipmentPreset].equipment];
   await repos.settings.update(patch);
+  setOnboardedHint(true);
   if (!a.templateKey) return;
   const program = await applyProgramTemplate(a.templateKey);
   if (!a.baselines) return;
@@ -53,5 +63,7 @@ export async function completeOnboarding(a: OnboardingAnswers): Promise<void> {
 
 /** "Skip setup": sensible defaults, no program, straight into the app. */
 export async function skipOnboarding(): Promise<void> {
+  await ensureSeeded();
   await repos.settings.update({ onboarded: true });
+  setOnboardedHint(true);
 }

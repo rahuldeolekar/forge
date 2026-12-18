@@ -11,10 +11,14 @@ export function CoachView() {
       <PageHeader title="Coach" subtitle="Data-grounded advice, explained." />
       <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex min-h-0 flex-col">
-          <div className="mb-3 lg:hidden"><CoachNoteCompact /></div>
+          <div className="mb-3 lg:hidden">
+            <CoachNoteCompact />
+          </div>
           <ChatPanel variant="page" />
         </div>
-        <aside className="hidden lg:block"><CoachNote /></aside>
+        <aside className="hidden lg:block">
+          <CoachNote />
+        </aside>
       </div>
     </div>
   );
@@ -23,11 +27,15 @@ export function CoachView() {
 function CoachNoteCompact() {
   return (
     <details className="group">
-      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between rounded-2xl border border-line bg-surface-1 px-4 text-sm font-semibold text-fg [&::-webkit-details-marker]:hidden">
+      <summary className="border-line bg-surface-1 text-fg flex min-h-11 cursor-pointer list-none items-center justify-between rounded-2xl border px-4 text-sm font-semibold [&::-webkit-details-marker]:hidden">
         Coach&apos;s note for this week
-        <span aria-hidden className="text-fg-2 transition-transform group-open:rotate-180">⌄</span>
+        <span aria-hidden className="text-fg-2 transition-transform group-open:rotate-180">
+          ⌄
+        </span>
       </summary>
-      <div className="mt-2"><CoachNote /></div>
+      <div className="mt-2">
+        <CoachNote />
+      </div>
     </details>
   );
 }

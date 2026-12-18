@@ -85,17 +85,18 @@ function bestE1rm(sets: SetLog[]): number | undefined {
 }
 
 export async function buildCoachContext(now = Date.now()): Promise<CoachContext> {
-  const [settings, exercises, sessions, setLogs, prs, routines, programs, metrics, sims] = await Promise.all([
-    repos.settings.get(),
-    repos.exercises.all(),
-    repos.sessions.completed(now - 120 * DAY),
-    repos.setLogs.inRange(now - 120 * DAY),
-    repos.personalRecords.recent(8),
-    repos.routines.all(),
-    repos.programs.all(),
-    repos.bodyMetrics.all(),
-    repos.hyroxSims.all(),
-  ]);
+  const [settings, exercises, sessions, setLogs, prs, routines, programs, metrics, sims] =
+    await Promise.all([
+      repos.settings.get(),
+      repos.exercises.all(),
+      repos.sessions.completed(now - 120 * DAY),
+      repos.setLogs.inRange(now - 120 * DAY),
+      repos.personalRecords.recent(8),
+      repos.routines.all(),
+      repos.programs.all(),
+      repos.bodyMetrics.all(),
+      repos.hyroxSims.all(),
+    ]);
   const exMap: Record<string, Exercise> = Object.fromEntries(exercises.map((e) => [e.id, e]));
   const name = (id: string) => exMap[id]?.name ?? id;
 
@@ -127,13 +128,15 @@ export async function buildCoachContext(now = Date.now()): Promise<CoachContext>
     if (!ex) continue;
     const groups = new Map<string, number>();
     for (const m of ex.primaryMuscles) groups.set(MUSCLE_BY_ID[m].group, 1);
-    for (const m of ex.secondaryMuscles) if (!groups.has(MUSCLE_BY_ID[m].group)) groups.set(MUSCLE_BY_ID[m].group, 0.5);
+    for (const m of ex.secondaryMuscles)
+      if (!groups.has(MUSCLE_BY_ID[m].group)) groups.set(MUSCLE_BY_ID[m].group, 0.5);
     for (const [g, w] of groups) byGroup[g] += w;
   }
 
   // Sessions
   const logsBySession = new Map<string, SetLog[]>();
-  for (const s of setLogs) logsBySession.set(s.sessionId, [...(logsBySession.get(s.sessionId) ?? []), s]);
+  for (const s of setLogs)
+    logsBySession.set(s.sessionId, [...(logsBySession.get(s.sessionId) ?? []), s]);
   const recentSessions = sessions
     .slice()
     .sort((a, b) => b.startedAt - a.startedAt)
@@ -156,15 +159,21 @@ export async function buildCoachContext(now = Date.now()): Promise<CoachContext>
 
   // Lifts
   const byEx = new Map<string, SetLog[]>();
-  for (const s of setLogs) if (s.weight > 0) byEx.set(s.exerciseId, [...(byEx.get(s.exerciseId) ?? []), s]);
+  for (const s of setLogs)
+    if (s.weight > 0) byEx.set(s.exerciseId, [...(byEx.get(s.exerciseId) ?? []), s]);
   const lifts = [...byEx.entries()]
     .map(([id, logs]) => ({ id, logs, sessions: new Set(logs.map((l) => l.sessionId)).size }))
     .sort((a, b) => b.sessions - a.sessions)
     .slice(0, 8)
     .map(({ id, logs, sessions: n }) => {
       const nowWindow = logs.filter((l) => l.completedAt >= now - 14 * DAY);
-      const thenWindow = logs.filter((l) => l.completedAt < now - 28 * DAY + 7 * DAY && l.completedAt >= now - 28 * DAY - 7 * DAY);
-      const latest = logs.filter((l) => isWorkingSet(l.setType)).sort((a, b) => b.completedAt - a.completedAt)[0];
+      const thenWindow = logs.filter(
+        (l) =>
+          l.completedAt < now - 28 * DAY + 7 * DAY && l.completedAt >= now - 28 * DAY - 7 * DAY,
+      );
+      const latest = logs
+        .filter((l) => isWorkingSet(l.setType))
+        .sort((a, b) => b.completedAt - a.completedAt)[0];
       return {
         id,
         name: name(id),
@@ -180,7 +189,12 @@ export async function buildCoachContext(now = Date.now()): Promise<CoachContext>
     date: iso(p.date),
     exercise: name(p.exerciseId),
     type: PR_LABELS[p.type],
-    value: p.type === "reps" ? `${p.value} reps` : p.type === "fastest" ? `${round(p.value, 2)} s/m` : `${round(p.value)} kg`,
+    value:
+      p.type === "reps"
+        ? `${p.value} reps`
+        : p.type === "fastest"
+          ? `${round(p.value, 2)} s/m`
+          : `${round(p.value)} kg`,
   }));
 
   // Bodyweight
@@ -190,11 +204,14 @@ export async function buildCoachContext(now = Date.now()): Promise<CoachContext>
 
   // Hyrox & cardio
   const simsSorted = sims.slice().sort((a, b) => b.date - a.date);
-  const cardioSessions = sessions.filter((s) => s.kind === "cardio" && s.startedAt >= now - 28 * DAY);
-  const cardioKm = cardioSessions.reduce(
-    (t, s) => t + (logsBySession.get(s.id) ?? []).reduce((u, l) => u + (l.distanceM ?? 0), 0),
-    0,
-  ) / 1000;
+  const cardioSessions = sessions.filter(
+    (s) => s.kind === "cardio" && s.startedAt >= now - 28 * DAY,
+  );
+  const cardioKm =
+    cardioSessions.reduce(
+      (t, s) => t + (logsBySession.get(s.id) ?? []).reduce((u, l) => u + (l.distanceM ?? 0), 0),
+      0,
+    ) / 1000;
 
   const age = settings.birthYear ? new Date(now).getFullYear() - settings.birthYear : undefined;
   return {
@@ -215,9 +232,15 @@ export async function buildCoachContext(now = Date.now()): Promise<CoachContext>
       target: settings.trainingDaysPerWeek,
       streakWeeks: streak.current,
       deloadWeek: !!pw?.week?.deload && !pw.finished,
-      program: active && pw ? { name: active.name, week: pw.index + 1, of: active.weeks.length } : undefined,
+      program:
+        active && pw
+          ? { name: active.name, week: pw.index + 1, of: active.weeks.length }
+          : undefined,
       todaysRoutine: todays
-        ? { name: todays.name, exercises: todays.blocks.flatMap((b) => b.items.map((i) => name(i.exerciseId))) }
+        ? {
+            name: todays.name,
+            exercises: todays.blocks.flatMap((b) => b.items.map((i) => name(i.exerciseId))),
+          }
         : undefined,
     },
     recovery: { high, moderate, neglected: neglected.map((m: MuscleId) => MUSCLE_BY_ID[m].name) },
@@ -226,7 +249,12 @@ export async function buildCoachContext(now = Date.now()): Promise<CoachContext>
     lifts,
     recentPRs,
     bodyweight: latestW?.weightKg
-      ? { latestKg: latestW.weightKg, changeOver4WeeksKg: fourAgo?.weightKg ? round(latestW.weightKg - fourAgo.weightKg) : undefined }
+      ? {
+          latestKg: latestW.weightKg,
+          changeOver4WeeksKg: fourAgo?.weightKg
+            ? round(latestW.weightKg - fourAgo.weightKg)
+            : undefined,
+        }
       : undefined,
     hyrox: simsSorted.length
       ? {
@@ -235,6 +263,8 @@ export async function buildCoachContext(now = Date.now()): Promise<CoachContext>
           weakestStation: weakestStation(simsSorted[0].splits)?.label,
         }
       : undefined,
-    cardio: cardioSessions.length ? { last4WeeksKm: round(cardioKm), sessions: cardioSessions.length } : undefined,
+    cardio: cardioSessions.length
+      ? { last4WeeksKm: round(cardioKm), sessions: cardioSessions.length }
+      : undefined,
   };
 }

@@ -12,7 +12,13 @@ const THRESHOLD = 72;
  * so it never fights normal scrolling. Desktop users get the same refresh from the
  * page's own controls.
  */
-export function PullToRefresh({ onRefresh, children }: { onRefresh: () => Promise<unknown> | void; children: React.ReactNode }) {
+export function PullToRefresh({
+  onRefresh,
+  children,
+}: {
+  onRefresh: () => Promise<unknown> | void;
+  children: React.ReactNode;
+}) {
   const y = useMotionValue(0);
   const reduce = useReducedMotion();
   const [busy, setBusy] = React.useState(false);
@@ -61,20 +67,28 @@ export function PullToRefresh({ onRefresh, children }: { onRefresh: () => Promis
   };
 
   return (
-    <div onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd} onTouchCancel={onTouchEnd} className="relative">
+    <div
+      onTouchStart={onTouchStart}
+      onTouchMove={onTouchMove}
+      onTouchEnd={onTouchEnd}
+      onTouchCancel={onTouchEnd}
+      className="relative"
+    >
       <motion.div
         aria-hidden
         className="pointer-events-none absolute inset-x-0 -top-2 z-10 flex justify-center"
         style={{ y: indicatorY, opacity }}
       >
-        <span className="grid size-10 place-items-center rounded-full border border-line bg-surface-2 text-accent-ink shadow-lg">
+        <span className="border-line bg-surface-2 text-accent-ink grid size-10 place-items-center rounded-full border shadow-lg">
           <motion.span style={{ rotate }} className={busy ? "animate-spin" : undefined}>
             <RefreshCw className="size-4" />
           </motion.span>
         </span>
       </motion.div>
       <motion.div style={{ y }}>{children}</motion.div>
-      <span role="status" aria-live="polite" className="sr-only">{busy ? "Refreshing" : ""}</span>
+      <span role="status" aria-live="polite" className="sr-only">
+        {busy ? "Refreshing" : ""}
+      </span>
     </div>
   );
 }

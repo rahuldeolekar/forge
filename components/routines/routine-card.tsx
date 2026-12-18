@@ -17,33 +17,75 @@ export function routineStats(r: Routine) {
   return { count, minutes: Math.round(estimateRoutineSeconds(r.blocks) / 60) };
 }
 
-const ITEM = "flex h-11 cursor-pointer items-center gap-2 rounded-xl px-3 text-sm text-fg outline-none data-[highlighted]:bg-surface-3";
+const ITEM =
+  "flex h-11 cursor-pointer items-center gap-2 rounded-xl px-3 text-sm text-fg outline-none data-[highlighted]:bg-surface-3";
 
-export function RoutineCard({ r, exerciseNames }: { r: Routine; exerciseNames: (id: string) => string }) {
+export function RoutineCard({
+  r,
+  exerciseNames,
+}: {
+  r: Routine;
+  exerciseNames: (id: string) => string;
+}) {
   const start = useStartWorkout();
   const { count, minutes } = routineStats(r);
-  const preview = r.blocks.flatMap((b) => b.items.map((i) => exerciseNames(i.exerciseId))).slice(0, 4).join(" · ");
+  const preview = r.blocks
+    .flatMap((b) => b.items.map((i) => exerciseNames(i.exerciseId)))
+    .slice(0, 4)
+    .join(" · ");
   return (
     <div className="card flex flex-col p-4">
       <div className="flex items-start gap-3">
-        <span className="mt-1.5 size-3 shrink-0 rounded-full" style={{ background: r.colour, boxShadow: `0 0 12px ${r.colour}` }} aria-hidden />
+        <span
+          className="mt-1.5 size-3 shrink-0 rounded-full"
+          style={{ background: r.colour, boxShadow: `0 0 12px ${r.colour}` }}
+          aria-hidden
+        />
         <Link href={`/routine?id=${r.id}`} className="min-w-0 flex-1">
-          <h3 className="truncate text-[17px] font-semibold text-fg">{r.name}</h3>
-          <p className="text-sm text-fg-2">{count} exercise{count === 1 ? "" : "s"} · ~{formatMinutes(minutes * 60)}{r.scheduledDays.length ? ` · ${r.scheduledDays.sort().map((d) => DAY_SHORT[d]).join(", ")}` : ""}</p>
+          <h3 className="text-fg truncate text-[17px] font-semibold">{r.name}</h3>
+          <p className="text-fg-2 text-sm">
+            {count} exercise{count === 1 ? "" : "s"} · ~{formatMinutes(minutes * 60)}
+            {r.scheduledDays.length
+              ? ` · ${r.scheduledDays
+                  .sort()
+                  .map((d) => DAY_SHORT[d])
+                  .join(", ")}`
+              : ""}
+          </p>
         </Link>
         <DropdownMenu.Root>
           <DropdownMenu.Trigger asChild>
-            <Button variant="ghost" size="icon-sm" aria-label={`More actions for ${r.name}`}><MoreHorizontal /></Button>
+            <Button variant="ghost" size="icon-sm" aria-label={`More actions for ${r.name}`}>
+              <MoreHorizontal />
+            </Button>
           </DropdownMenu.Trigger>
           <DropdownMenu.Portal>
-            <DropdownMenu.Content align="end" sideOffset={6} className="z-[90] min-w-44 rounded-2xl border border-line-strong bg-surface-2 p-1 shadow-2xl">
-              <DropdownMenu.Item className={ITEM} asChild><Link href={`/routine?id=${r.id}`}><Pencil className="size-4" /> Edit</Link></DropdownMenu.Item>
-              <DropdownMenu.Item className={ITEM} onSelect={async () => { const c = await duplicateRoutine(r); toast(`Duplicated as ${c.name}`); }}><Copy className="size-4" /> Duplicate</DropdownMenu.Item>
+            <DropdownMenu.Content
+              align="end"
+              sideOffset={6}
+              className="border-line-strong bg-surface-2 z-[90] min-w-44 rounded-2xl border p-1 shadow-2xl"
+            >
+              <DropdownMenu.Item className={ITEM} asChild>
+                <Link href={`/routine?id=${r.id}`}>
+                  <Pencil className="size-4" /> Edit
+                </Link>
+              </DropdownMenu.Item>
+              <DropdownMenu.Item
+                className={ITEM}
+                onSelect={async () => {
+                  const c = await duplicateRoutine(r);
+                  toast(`Duplicated as ${c.name}`);
+                }}
+              >
+                <Copy className="size-4" /> Duplicate
+              </DropdownMenu.Item>
               <DropdownMenu.Item
                 className={`${ITEM} text-danger`}
                 onSelect={async () => {
                   await repos.routines.remove(r.id);
-                  toast(`${r.name} deleted`, { action: { label: "Undo", onClick: () => void repos.routines.restore(r.id) } });
+                  toast(`${r.name} deleted`, {
+                    action: { label: "Undo", onClick: () => void repos.routines.restore(r.id) },
+                  });
                 }}
               >
                 <Trash2 className="size-4" /> Delete
@@ -52,8 +94,15 @@ export function RoutineCard({ r, exerciseNames }: { r: Routine; exerciseNames: (
           </DropdownMenu.Portal>
         </DropdownMenu.Root>
       </div>
-      {preview ? <p className="mt-2 line-clamp-2 text-sm text-fg-3">{preview}</p> : null}
-      <Button variant="secondary" className="mt-3" onClick={() => start({ routineId: r.id })} disabled={!count}><Play /> Start</Button>
+      {preview ? <p className="text-fg-3 mt-2 line-clamp-2 text-sm">{preview}</p> : null}
+      <Button
+        variant="secondary"
+        className="mt-3"
+        onClick={() => start({ routineId: r.id })}
+        disabled={!count}
+      >
+        <Play /> Start
+      </Button>
     </div>
   );
 }

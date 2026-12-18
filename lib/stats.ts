@@ -19,15 +19,19 @@ export interface ExercisePoint {
 /** One point per session for an exercise's history chart, oldest first. */
 export function exerciseSeries(logs: SetLog[]): ExercisePoint[] {
   const by = new Map<string, SetLog[]>();
-  for (const l of logs) if (isWorkingSet(l.setType)) by.set(l.sessionId, [...(by.get(l.sessionId) ?? []), l]);
+  for (const l of logs)
+    if (isWorkingSet(l.setType)) by.set(l.sessionId, [...(by.get(l.sessionId) ?? []), l]);
   return [...by.entries()]
     .map(([sessionId, sets]) => {
-      const paces = sets.filter((s) => s.distanceM && s.durationSec).map((s) => s.durationSec! / (s.distanceM! / 1000));
+      const paces = sets
+        .filter((s) => s.distanceM && s.durationSec)
+        .map((s) => s.durationSec! / (s.distanceM! / 1000));
       return {
         sessionId,
         date: Math.min(...sets.map((s) => s.completedAt)),
         top: Math.max(...sets.map((s) => s.weight)),
-        e1rm: Math.round(Math.max(0, ...sets.map((s) => epley1RM(s.weight, s.reps) ?? 0)) * 10) / 10,
+        e1rm:
+          Math.round(Math.max(0, ...sets.map((s) => epley1RM(s.weight, s.reps) ?? 0)) * 10) / 10,
         volume: sets.reduce((a, s) => a + s.weight * s.reps, 0),
         reps: Math.max(...sets.map((s) => s.reps)),
         pace: paces.length ? Math.min(...paces) : undefined,

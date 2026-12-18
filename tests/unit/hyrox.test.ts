@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { breakdown, buildSegments, compareSplits, hyroxSuggestions, resolveDivision, segmentsFor, splitsFromMarks, weakestStation } from "@/lib/hyrox";
+import {
+  breakdown,
+  buildSegments,
+  compareSplits,
+  hyroxSuggestions,
+  resolveDivision,
+  segmentsFor,
+  splitsFromMarks,
+  weakestStation,
+} from "@/lib/hyrox";
 
 describe("hyrox", () => {
   it("has 16 race segments plus Roxzone transitions", () => {
@@ -23,7 +32,12 @@ describe("hyrox", () => {
 
   it("finds the weakest station relative to typical times and compares runs", () => {
     const segs = segmentsFor(false);
-    const splits = segs.map((s) => ({ key: s.key, label: s.label, kind: s.kind, ms: s.key === "station-sled-pull" ? 600_000 : 240_000 }));
+    const splits = segs.map((s) => ({
+      key: s.key,
+      label: s.label,
+      kind: s.kind,
+      ms: s.key === "station-sled-pull" ? 600_000 : 240_000,
+    }));
     expect(weakestStation(splits)?.key).toBe("station-sled-pull");
     const prev = splits.map((s) => ({ ...s, ms: s.ms + 10_000 }));
     expect(compareSplits(splits, prev).every((d) => d === -10_000)).toBe(true);
@@ -33,7 +47,12 @@ describe("hyrox", () => {
   it("flags a fading second half", () => {
     const segs = segmentsFor(false);
     let run = 0;
-    const splits = segs.map((s) => ({ key: s.key, label: s.label, kind: s.kind, ms: s.kind === "run" ? (++run > 4 ? 330_000 : 270_000) : 240_000 }));
+    const splits = segs.map((s) => ({
+      key: s.key,
+      label: s.label,
+      kind: s.kind,
+      ms: s.kind === "run" ? (++run > 4 ? 330_000 : 270_000) : 240_000,
+    }));
     expect(hyroxSuggestions(splits).some((x) => x.title.includes("fade"))).toBe(true);
   });
 

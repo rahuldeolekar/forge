@@ -6,3 +6,5 @@ test-results
 playwright-report
 data/exercises.json
 package-lock.json
+supabase/.temp
+*.md

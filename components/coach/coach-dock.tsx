@@ -53,7 +53,7 @@ export function CoachDock() {
             exit={{ scale: 0.6, opacity: 0 }}
             transition={{ type: "spring", stiffness: 500, damping: 30 }}
             onClick={() => useUI.getState().openCoach()}
-            className="fixed bottom-[calc(96px+env(safe-area-inset-bottom))] right-4 z-40 grid size-14 place-items-center rounded-full bg-accent text-accent-fg shadow-xl accent-glow lg:bottom-6 lg:right-6"
+            className="bg-accent text-accent-fg accent-glow fixed right-4 bottom-[calc(96px+env(safe-area-inset-bottom))] z-40 grid size-14 place-items-center rounded-full shadow-xl lg:right-6 lg:bottom-6"
             aria-label="Ask the coach"
             data-testid="coach-fab"
           >
@@ -71,7 +71,7 @@ export function CoachDock() {
             animate={{ x: 0, opacity: 1 }}
             exit={{ x: 440, opacity: 0 }}
             transition={{ type: "spring", stiffness: 380, damping: 38 }}
-            className="fixed bottom-3 right-3 top-3 z-[60] flex w-[420px] flex-col overflow-hidden rounded-[24px] border border-line-strong bg-[color-mix(in_oklab,var(--surface-1),transparent_3%)] shadow-2xl backdrop-blur-xl"
+            className="border-line-strong fixed top-3 right-3 bottom-3 z-[60] flex w-[420px] flex-col overflow-hidden rounded-[24px] border bg-[color-mix(in_oklab,var(--surface-1),transparent_3%)] shadow-2xl backdrop-blur-xl"
           >
             <ChatPanel variant="dock" onClose={() => setOpen(false)} />
           </motion.aside>

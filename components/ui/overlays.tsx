@@ -10,7 +10,13 @@ import { Button } from "./button";
 
 /** Centered modal dialog. */
 export function Dialog({
-  open, onOpenChange, title, description, children, className, footer,
+  open,
+  onOpenChange,
+  title,
+  description,
+  children,
+  className,
+  footer,
 }: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
@@ -26,17 +32,25 @@ export function Dialog({
         <RDialog.Overlay className="fixed inset-0 z-[80] bg-[var(--overlay)] backdrop-blur-sm data-[state=open]:animate-[fade-in_200ms]" />
         <RDialog.Content
           className={cn(
-            "glass fixed left-1/2 top-1/2 z-[81] max-h-[88dvh] w-[calc(100%-32px)] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-[24px] border border-line-strong p-6 shadow-2xl data-[state=open]:animate-[pop-in_260ms_var(--ease-spring)]",
+            "glass border-line-strong fixed top-1/2 left-1/2 z-[81] max-h-[88dvh] w-[calc(100%-32px)] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-[24px] border p-6 shadow-2xl data-[state=open]:animate-[pop-in_260ms_var(--ease-spring)]",
             className,
           )}
         >
           <div className="mb-4 flex items-start justify-between gap-4">
             <div>
-              <RDialog.Title className="text-lg font-semibold text-fg">{title}</RDialog.Title>
-              {description ? <RDialog.Description className="mt-1 text-sm text-fg-2">{description}</RDialog.Description> : <RDialog.Description className="sr-only">{title}</RDialog.Description>}
+              <RDialog.Title className="text-fg text-lg font-semibold">{title}</RDialog.Title>
+              {description ? (
+                <RDialog.Description className="text-fg-2 mt-1 text-sm">
+                  {description}
+                </RDialog.Description>
+              ) : (
+                <RDialog.Description className="sr-only">{title}</RDialog.Description>
+              )}
             </div>
             <RDialog.Close asChild>
-              <Button variant="ghost" size="icon-sm" aria-label="Close"><X /></Button>
+              <Button variant="ghost" size="icon-sm" aria-label="Close">
+                <X />
+              </Button>
             </RDialog.Close>
           </div>
           {children}
@@ -48,7 +62,13 @@ export function Dialog({
 }
 
 export function ConfirmDialog({
-  open, onOpenChange, title, description, confirmLabel = "Confirm", danger, onConfirm,
+  open,
+  onOpenChange,
+  title,
+  description,
+  confirmLabel = "Confirm",
+  danger,
+  onConfirm,
 }: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
@@ -66,8 +86,18 @@ export function ConfirmDialog({
       description={description}
       footer={
         <>
-          <Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button variant={danger ? "danger" : "primary"} onClick={() => { onConfirm(); onOpenChange(false); }}>{confirmLabel}</Button>
+          <Button variant="ghost" onClick={() => onOpenChange(false)}>
+            Cancel
+          </Button>
+          <Button
+            variant={danger ? "danger" : "primary"}
+            onClick={() => {
+              onConfirm();
+              onOpenChange(false);
+            }}
+          >
+            {confirmLabel}
+          </Button>
         </>
       }
     />
@@ -79,7 +109,15 @@ export function ConfirmDialog({
  * `modal={false}` keeps the page interactive behind it (used by the body map).
  */
 export function Sheet({
-  open, onOpenChange, title, description, children, side = "auto", modal = true, className, headerAction,
+  open,
+  onOpenChange,
+  title,
+  description,
+  children,
+  side = "auto",
+  modal = true,
+  className,
+  headerAction,
 }: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
@@ -95,31 +133,56 @@ export function Sheet({
   const direction = side === "auto" ? (desktop ? "right" : "bottom") : side;
   const isRight = direction === "right";
   return (
-    <Drawer.Root open={open} onOpenChange={onOpenChange} direction={direction} modal={modal} shouldScaleBackground={false}>
+    <Drawer.Root
+      open={open}
+      onOpenChange={onOpenChange}
+      direction={direction}
+      modal={modal}
+      shouldScaleBackground={false}
+    >
       <Drawer.Portal>
         {modal ? <Drawer.Overlay className="fixed inset-0 z-[70] bg-[var(--overlay)]" /> : null}
         <Drawer.Content
           className={cn(
-            "fixed z-[71] flex flex-col border-line-strong bg-[color-mix(in_oklab,var(--surface-1),transparent_3%)] shadow-[0_-20px_60px_-20px_rgba(0,0,0,0.6)] outline-none backdrop-blur-xl",
+            "border-line-strong fixed z-[71] flex flex-col bg-[color-mix(in_oklab,var(--surface-1),transparent_3%)] shadow-[0_-20px_60px_-20px_rgba(0,0,0,0.6)] backdrop-blur-xl outline-none",
             isRight
-              ? "bottom-3 right-3 top-3 w-[420px] max-w-[calc(100vw-24px)] rounded-[24px] border"
+              ? "top-3 right-3 bottom-3 w-[420px] max-w-[calc(100vw-24px)] rounded-[24px] border"
               : "inset-x-0 bottom-0 max-h-[82dvh] rounded-t-[28px] border-t",
             className,
           )}
           aria-describedby={undefined}
         >
-          {!isRight ? <div aria-hidden className="mx-auto mt-3 h-1.5 w-11 shrink-0 rounded-full bg-[var(--border-strong)]" /> : null}
-          <div className="flex items-start justify-between gap-3 px-5 pb-3 pt-4">
+          {!isRight ? (
+            <div
+              aria-hidden
+              className="mx-auto mt-3 h-1.5 w-11 shrink-0 rounded-full bg-[var(--border-strong)]"
+            />
+          ) : null}
+          <div className="flex items-start justify-between gap-3 px-5 pt-4 pb-3">
             <div className="min-w-0">
-              <Drawer.Title className="font-display text-2xl font-bold uppercase leading-tight text-fg">{title}</Drawer.Title>
-              {description ? <Drawer.Description className="text-sm text-fg-2">{description}</Drawer.Description> : null}
+              <Drawer.Title className="font-display text-fg text-2xl leading-tight font-bold uppercase">
+                {title}
+              </Drawer.Title>
+              {description ? (
+                <Drawer.Description className="text-fg-2 text-sm">{description}</Drawer.Description>
+              ) : null}
             </div>
             <div className="flex items-center gap-1">
               {headerAction}
-              <Button variant="ghost" size="icon-sm" aria-label="Close panel" onClick={() => onOpenChange(false)}><X /></Button>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label="Close panel"
+                onClick={() => onOpenChange(false)}
+              >
+                <X />
+              </Button>
             </div>
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-[max(20px,env(safe-area-inset-bottom))]" data-vaul-no-drag={isRight ? "" : undefined}>
+          <div
+            className="min-h-0 flex-1 overflow-y-auto px-5 pb-[max(20px,env(safe-area-inset-bottom))]"
+            data-vaul-no-drag={isRight ? "" : undefined}
+          >
             {children}
           </div>
         </Drawer.Content>

@@ -8,7 +8,9 @@ interface CatalogueEntry {
   equipment: string[];
 }
 
-const catalogue = (exercisesJson as CatalogueEntry[]).map((e) => `${e.id} | ${e.name} | ${e.primaryMuscles.join(",")} | ${e.equipment.join(",")}`).join("\n");
+const catalogue = (exercisesJson as CatalogueEntry[])
+  .map((e) => `${e.id} | ${e.name} | ${e.primaryMuscles.join(",")} | ${e.equipment.join(",")}`)
+  .join("\n");
 
 export const SEED_EXERCISE_IDS = new Set((exercisesJson as CatalogueEntry[]).map((e) => e.id));
 
@@ -37,7 +39,10 @@ ${catalogue}`;
 const routineItem = {
   type: "object",
   properties: {
-    exerciseId: { type: "string", description: "An id from the catalogue or the athlete's custom exercises." },
+    exerciseId: {
+      type: "string",
+      description: "An id from the catalogue or the athlete's custom exercises.",
+    },
     sets: { type: "integer", minimum: 1, maximum: 10 },
     repMin: { type: "integer", minimum: 1, maximum: 100 },
     repMax: { type: "integer", minimum: 1, maximum: 100 },
@@ -53,7 +58,8 @@ const routineItem = {
 export const COACH_TOOLS = [
   {
     name: "propose_routine",
-    description: "Propose a new routine the athlete can preview, edit and save. Use for 'build me a session/workout/routine' requests.",
+    description:
+      "Propose a new routine the athlete can preview, edit and save. Use for 'build me a session/workout/routine' requests.",
     input_schema: {
       type: "object",
       properties: {
@@ -80,7 +86,8 @@ export const COACH_TOOLS = [
   },
   {
     name: "suggest_substitute",
-    description: "Propose swapping one exercise for another in the athlete's routines (e.g. missing equipment, preference).",
+    description:
+      "Propose swapping one exercise for another in the athlete's routines (e.g. missing equipment, preference).",
     input_schema: {
       type: "object",
       properties: {
@@ -94,7 +101,8 @@ export const COACH_TOOLS = [
   },
   {
     name: "adjust_weights",
-    description: "Propose new target weights (kg) for exercises in the athlete's routines, e.g. after a stall or a strong week.",
+    description:
+      "Propose new target weights (kg) for exercises in the athlete's routines, e.g. after a stall or a strong week.",
     input_schema: {
       type: "object",
       properties: {
@@ -120,12 +128,18 @@ export const COACH_TOOLS = [
   },
   {
     name: "schedule_routine",
-    description: "Propose scheduling an existing routine (by its exact name) on weekdays. Days: 0 = Monday … 6 = Sunday.",
+    description:
+      "Propose scheduling an existing routine (by its exact name) on weekdays. Days: 0 = Monday … 6 = Sunday.",
     input_schema: {
       type: "object",
       properties: {
         routineName: { type: "string", maxLength: 80 },
-        days: { type: "array", items: { type: "integer", minimum: 0, maximum: 6 }, minItems: 1, maxItems: 7 },
+        days: {
+          type: "array",
+          items: { type: "integer", minimum: 0, maximum: 6 },
+          minItems: 1,
+          maxItems: 7,
+        },
       },
       required: ["routineName", "days"],
       additionalProperties: false,

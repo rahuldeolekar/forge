@@ -21,12 +21,16 @@ export const instant = false;
 export const metadata: Metadata = {
   applicationName: "Forge",
   title: { default: "Forge — train, track, improve", template: "%s · Forge" },
-  description: "The gym app you open first, every session: a body-map exercise atlas, live workout mode, progress dashboards and an AI coach.",
+  description:
+    "The gym app you open first, every session: a body-map exercise atlas, live workout mode, progress dashboards and an AI coach.",
   manifest: "/manifest.webmanifest",
   appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "Forge" },
   formatDetection: { telephone: false },
   icons: {
-    icon: [{ url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }, { url: "/icons/icon.svg", type: "image/svg+xml" }],
+    icon: [
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon.svg", type: "image/svg+xml" },
+    ],
     apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
   },
 };
@@ -44,11 +48,22 @@ export const viewport: Viewport = {
 // Applies the saved theme/accent before first paint to avoid a flash.
 const themeScript = `(function(){try{var t=JSON.parse(localStorage.getItem('forge:appearance')||'{}');var th=t.theme||'dark';if(th==='system'){th=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}var d=document.documentElement;d.dataset.theme=th;d.dataset.accent=t.accent||'volt';if(t.motion==='on')d.dataset.motion='reduced';}catch(e){}})();`;
 
+// First visit: go straight to onboarding before any JavaScript loads, instead of booting Home
+// only to redirect. The flag is a hint kept in step with the database (see setOnboardedHint).
+const onboardingScript = `(function(){try{var l=location;if(l.pathname.indexOf('/onboarding')===0||l.pathname.indexOf('/~offline')===0||/[?&]demo=/.test(l.search))return;var k='forge:onboarded'+(localStorage.getItem('forge:demo')==='1'?':demo':'');if(!localStorage.getItem(k))l.replace('/onboarding')}catch(e){}})();`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-GB" data-theme="dark" data-accent="volt" className={`${inter.variable} ${display.variable} antialiased`} suppressHydrationWarning>
+    <html
+      lang="en-GB"
+      data-theme="dark"
+      data-accent="volt"
+      className={`${inter.variable} ${display.variable} antialiased`}
+      suppressHydrationWarning
+    >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: onboardingScript }} />
       </head>
       <body>
         <SerwistProvider swUrl="/serwist/sw.js" disable={process.env.NODE_ENV !== "production"}>
